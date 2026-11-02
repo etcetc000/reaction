@@ -1,30 +1,180 @@
-// The machine's own sound checks, compiled for the host and run by
-// python sdk.py test --machine <folder>. Extend them as the sound grows.
+// Reaction's sound checks (SPEC section 10), compiled for the host and run by
+// python sdk.py test --machine <folder>.
 #include "../engine.cpp"
+#include <cmath>
 #include <cstdio>
+#include <vector>
+
+namespace {
+using namespace reaction;
+const double fs = 44100.0, pi = 3.14159265358979323846;
+const opxy::i32 peak = 536870912;  // definition.json outputPeakQ31
+enum { chord, bite, drift, organ, voicing, tone, age, breath };
+const char* const chords[8] = {"m7", "m9", "m11", "4ths", "maj9", "organ", "min", "5th"};
+int failures = 0;
+
+void check(bool ok, const char* what) {
+    if (!ok) { std::printf("FAIL %s\n", what); ++failures; }
+}
+
+opxy::i32 q31(double x) { return x >= 1 ? 0x7fffffff : static_cast<opxy::i32>(std::lround(x * 2147483647.0)); }
+opxy::i32 choice(unsigned index, unsigned count) { return q31((index + 0.5) / count); }
+opxy::u32 increment(double hz) { return static_cast<opxy::u32>(std::llround(hz / fs * 4294967296.0)); }
+
+struct Patch {
+    opxy::i32 p[8];
+    Patch() {
+        p[chord] = choice(1, 8); p[bite] = q31(0.6); p[drift] = q31(0.35); p[organ] = q31(0.2);
+        p[voicing] = choice(0, 4); p[tone] = q31(0.32); p[age] = q31(0.3); p[breath] = q31(0.25);
+    }
+};
+
+// Renders `frames` samples of one note into doubles (1.0 = full scale).
+std::vector<double> play(const Patch& patch, double hz, unsigned frames) {
+    static Voice voice;
+    static Shared shared;
+    initialize(voice, shared, 1);
+    start(voice, shared, 1);
+    opxy::u32 pitch[opxy::block_frames];
+    for (unsigned i = 0; i < opxy::block_frames; ++i) pitch[i] = increment(hz);
+    opxy::i32 out[opxy::block_frames];
+    std::vector<double> samples;
+    while (samples.size() < frames) {
+        render(voice, shared, 1, out, patch.p, pitch);
+        for (unsigned i = 0; i < opxy::block_frames; ++i) samples.push_back(out[i] / 2147483648.0);
+    }
+    samples.resize(frames);
+    return samples;
+}
+
+// Hann-windowed DFT magnitude at an arbitrary frequency.
+double magnitude(const std::vector<double>& x, unsigned from, unsigned n, double hz) {
+    double re = 0, im = 0;
+    for (unsigned i = 0; i < n; ++i) {
+        const double w = 0.5 - 0.5 * std::cos(2 * pi * i / n), a = 2 * pi * hz * i / fs;
+        re += x[from + i] * w * std::cos(a);
+        im -= x[from + i] * w * std::sin(a);
+    }
+    return std::sqrt(re * re + im * im);
+}
+
+double centroid(const std::vector<double>& x, unsigned from, unsigned n) {
+    double weighted = 0, total = 0;
+    for (double hz = 50; hz < 15000; hz += 25) {
+        const double m = magnitude(x, from, n, hz);
+        weighted += m * hz;
+        total += m;
+    }
+    return weighted / total;
+}
+
+void test_bounded() {
+    static Voice voice;
+    static Shared shared;
+    const double pitches[3] = {16.0, 220.0, 8000.0};
+    opxy::i32 out[opxy::block_frames];
+    opxy::u32 pitch[opxy::block_frames];
+    bool bounded = true, sounding = false;
+    for (unsigned shape = 0; shape < 32; ++shape)
+        for (unsigned corner = 0; corner < 64; ++corner) {
+            Patch patch;
+            patch.p[chord] = choice(shape / 4, 8);
+            patch.p[voicing] = choice(shape % 4, 4);
+            const unsigned continuous[6] = {bite, drift, organ, tone, age, breath};
+            for (unsigned k = 0; k < 6; ++k) patch.p[continuous[k]] = corner & (1u << k) ? 0x7fffffff : 0;
+            const opxy::u32 inc = increment(pitches[(shape + corner) % 3]);
+            for (unsigned i = 0; i < opxy::block_frames; ++i) pitch[i] = inc;
+            initialize(voice, shared, 7);
+            for (unsigned block = 0; block < 48; ++block) {
+                if (block % 16 == 0) start(voice, shared, 7);  // restarts mid-note
+                render(voice, shared, 7, out, patch.p, pitch);
+                for (unsigned i = 0; i < opxy::block_frames; ++i) {
+                    bounded = bounded && out[i] >= -peak && out[i] <= peak;
+                    sounding = sounding || out[i] != 0;
+                }
+            }
+        }
+    check(bounded, "1 bounded: output above outputPeakQ31");
+    check(sounding, "1 bounded: silent");
+}
+
+void test_pitch() {
+    Patch patch;
+    patch.p[chord] = choice(6, 8);  // min
+    patch.p[drift] = 0;
+    patch.p[organ] = 0;
+    patch.p[bite] = 0;
+    patch.p[tone] = 0x7fffffff;
+    patch.p[age] = 0;
+    patch.p[breath] = 0;
+    const std::vector<double> x = play(patch, 220.0, 22050 + 16384);
+    // Three largest local maxima below 400 Hz on a 0.25 Hz grid, refined to 0.01 Hz.
+    double best[3] = {0, 0, 0}, at[3] = {0, 0, 0};
+    double previous = 0, current = magnitude(x, 22050, 16384, 100);
+    for (double hz = 100.25; hz < 400; hz += 0.25) {
+        const double next = magnitude(x, 22050, 16384, hz);
+        if (current > previous && current >= next) {
+            double peak_hz = hz - 0.25, peak_m = current;
+            for (double f = hz - 0.5; f <= hz; f += 0.01) {
+                const double m = magnitude(x, 22050, 16384, f);
+                if (m > peak_m) { peak_m = m; peak_hz = f; }
+            }
+            for (unsigned k = 0; k < 3; ++k)
+                if (peak_m > best[k]) {
+                    for (unsigned j = 2; j > k; --j) { best[j] = best[j - 1]; at[j] = at[j - 1]; }
+                    best[k] = peak_m; at[k] = peak_hz;
+                    break;
+                }
+        }
+        previous = current;
+        current = next;
+    }
+    const double expected[3] = {220.0, 261.6256, 329.6276};
+    for (unsigned e = 0; e < 3; ++e) {
+        bool found = false;
+        for (unsigned k = 0; k < 3; ++k) found = found || std::fabs(1200 * std::log2(at[k] / expected[e])) <= 3;
+        if (!found) std::printf("  pitch: no peak within 3 cents of %.1f Hz (peaks %.2f %.2f %.2f)\n",
+                                expected[e], at[0], at[1], at[2]);
+        check(found, "2 pitch");
+    }
+}
+
+void test_bite() {
+    Patch patch;
+    patch.p[age] = 0;
+    patch.p[breath] = 0;
+    patch.p[bite] = 0x7fffffff;
+    std::vector<double> x = play(patch, 261.63, 17640);
+    const double hard = centroid(x, 0, 2205) / centroid(x, 13230, 4410);
+    patch.p[bite] = 0;
+    x = play(patch, 261.63, 17640);
+    const double soft = centroid(x, 0, 2205) / centroid(x, 13230, 4410);
+    std::printf("  bite centroid ratio: %.2f at bite 1, %.2f at bite 0\n", hard, soft);
+    check(hard > 2.0, "3 bite: bite 1 does not close");
+    check(soft < 1.3, "3 bite: bite 0 moves");
+}
+
+void test_ratios() {
+    double worst = 0;
+    for (unsigned r = 0; r < 48; ++r)
+        for (unsigned k = 0; k < 20; ++k) {
+            const opxy::u32 inc = increment(20.0 * std::pow(250.0, k / 19.0));
+            const double exact = static_cast<double>(inc) * ratio_q28[r] / 268435456.0;
+            if (exact >= 2147483647.0) continue;  // clamped at Nyquist
+            const double error = std::fabs(mul_u32_q28(inc, ratio_q28[r]) - exact) / exact;
+            worst = error > worst ? error : worst;
+        }
+    std::printf("  mul_u32_q28 worst relative error %.3g\n", worst);
+    check(worst <= 1.0 / 1048576, "6 ratios");
+}
+}
 
 int main() {
-    static reaction::Voice voice;
-    static reaction::Shared shared;
-    opxy::i32 parameters[8] = {0x40000000, 0x40000000, 0x7fffffff, 0x40000000};
-    opxy::u32 pitch[opxy::block_frames];
-    for (unsigned i = 0; i < opxy::block_frames; ++i) pitch[i] = 42852281u;  // 440 Hz at 44.1 kHz
-    opxy::i32 output[opxy::block_frames];
-    reaction::initialize(voice, shared, 1);
-    reaction::start(voice, shared, 1);
-    bool sounding = false, bounded = true;
-    for (unsigned block = 0; block < 690; ++block) {
-        // Every processor corner, with a voice restart, must remain bounded.
-        for (unsigned j = 4; j < 8; ++j) parameters[j] = ((block / 32) & (1u << (j - 4))) ? 0x7fffffff : 0;
-        if (block == 345) reaction::start(voice, shared, 1);  // one second
-        reaction::render(voice, shared, 1, output, parameters, pitch);
-        for (unsigned i = 0; i < opxy::block_frames; ++i) {
-            sounding = sounding || output[i] != 0;
-            // definition.json declares outputPeakQ31: 1073741824.
-            bounded = bounded && output[i] >= -1073741824 && output[i] <= 1073741824;
-        }
-    }
-    if (!sounding) std::puts("FAIL silent");
-    if (!bounded) std::puts("FAIL above the declared peak");
-    return sounding && bounded ? 0 : 1;
+    test_ratios();
+    test_bounded();
+    test_pitch();
+    test_bite();
+    (void)chords;
+    if (!failures) std::puts("PASS reaction sound tests");
+    return failures ? 1 : 0;
 }

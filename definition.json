@@ -171,11 +171,11 @@
     }
   },
   "resources": {
-    "voiceBytes": 8,
+    "voiceBytes": 392,
     "voiceAlignment": 4,
     "voiceCapacity": 8,
     "sharedBytes": 0,
-    "outputPeakQ31": 1073741824,
+    "outputPeakQ31": 536870912,
     "display": {
       "stateBytes": 24,
       "stateAlignment": 4,

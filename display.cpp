@@ -5,7 +5,7 @@ inline void display_reset(DisplayState& state) { state.phase = 0; state.header.r
 
 inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
     using namespace opxy::draw;
-    const char* const titles[8] = {"Blend", "Width", "Level", "Motion", "Drive", "Crush", "Rectify", "Smooth"};
+    const char* const titles[8] = {"chord", "bite", "drift", "organ", "voicing", "tone", "age", "breath"};
     char values[8][header_capacity];
     for (opxy::u32 i = 0; i < 8; ++i) header_amount(values[i], header_capacity, input.slots[i]);
     const opxy::u8 slots[2][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}};
