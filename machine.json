@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "sdk": "1.8",
+  "kind": "synth",
+  "description": "Dub-techno chord stabs: a whole chord per key through a biting resonant filter, with drift, organ and early-90s PCM grit.",
+  "presetDefaults": {
+    "amp": {
+      "attack": 0,
+      "decay": 6950,
+      "sustain": 9800,
+      "release": 9267
+    }
+  }
+}

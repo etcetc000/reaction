@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "reaction",
+  "name": "Reaction",
+  "parameters": [
+    {
+      "id": "chord",
+      "label": "Chord",
+      "default": 0.1875,
+      "mapping": {
+        "kind": "enum",
+        "labels": [
+          "m7",
+          "m9",
+          "m11",
+          "4ths",
+          "maj9",
+          "organ",
+          "min",
+          "5th"
+        ]
+      },
+      "display": "enum"
+    },
+    {
+      "id": "bite",
+      "label": "Bite",
+      "default": 0.6,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "drift",
+      "label": "Drift",
+      "default": 0.35,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "organ",
+      "label": "Organ",
+      "default": 0.2,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "voicing",
+      "label": "Voicing",
+      "control": 0,
+      "default": 0.0,
+      "mapping": {
+        "kind": "enum",
+        "labels": [
+          "close",
+          "drop2",
+          "spread",
+          "bass5"
+        ]
+      },
+      "display": "enum"
+    },
+    {
+      "id": "tone",
+      "label": "Tone",
+      "control": 1,
+      "default": 0.32,
+      "mapping": {
+        "kind": "exponential",
+        "minimum": 200,
+        "maximum": 8000
+      },
+      "display": "percent"
+    },
+    {
+      "id": "age",
+      "label": "Age",
+      "control": 2,
+      "default": 0.3,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "breath",
+      "label": "Breath",
+      "control": 3,
+      "default": 0.25,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    }
+  ],
+  "presets": {
+    "Echo Lake": {
+      "chord": 0.1875,
+      "bite": 0.6,
+      "drift": 0.35,
+      "organ": 0.2,
+      "voicing": 0.0,
+      "tone": 0.32,
+      "age": 0.3,
+      "breath": 0.25
+    },
+    "Basalt": {
+      "chord": 0.0625,
+      "bite": 0.85,
+      "drift": 0.35,
+      "organ": 0.2,
+      "voicing": 0.0,
+      "tone": 0.3,
+      "age": 0.5,
+      "breath": 0.4
+    },
+    "Moss Organ": {
+      "chord": 0.6875,
+      "bite": 0.3,
+      "drift": 0.15,
+      "organ": 0.85,
+      "voicing": 0.0,
+      "tone": 0.32,
+      "age": 0.2,
+      "breath": 0.25
+    },
+    "Quartal Mist": {
+      "chord": 0.4375,
+      "bite": 0.35,
+      "drift": 0.6,
+      "organ": 0.2,
+      "voicing": 0.625,
+      "tone": 0.32,
+      "age": 0.3,
+      "breath": 0.5
+    },
+    "M1 Haze": {
+      "chord": 0.3125,
+      "bite": 0.6,
+      "drift": 0.35,
+      "organ": 0.55,
+      "voicing": 0.0,
+      "tone": 0.55,
+      "age": 0.6,
+      "breath": 0.25
+    },
+    "Tape Ghost": {
+      "chord": 0.1875,
+      "bite": 0.5,
+      "drift": 0.9,
+      "organ": 0.2,
+      "voicing": 0.0,
+      "tone": 0.32,
+      "age": 0.8,
+      "breath": 0.6
+    }
+  },
+  "resources": {
+    "voiceBytes": 8,
+    "voiceAlignment": 4,
+    "voiceCapacity": 8,
+    "sharedBytes": 0,
+    "outputPeakQ31": 1073741824,
+    "display": {
+      "stateBytes": 24,
+      "stateAlignment": 4,
+      "paths": 2,
+      "points": 64,
+      "nodes": 10,
+      "texts": 16,
+      "palette": 16
+    }
+  },
+  "press": "page"
+}
