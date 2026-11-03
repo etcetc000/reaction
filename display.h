@@ -17,13 +17,15 @@ struct DisplayState {
     opxy::u32 shape;                // chord * 4 + voicing + 1; 0 before the first frame
     opxy::u32 nx, ny, zq;           // simulation size; zq = scale in quarters, 4..8
     opxy::u32 side;                 // which buffer holds the field
-    opxy::u32 cursor, cursor_i, cursor_j;  // where the redraw scan resumes: dot, its column and row
+    opxy::u32 cursor_i, cursor_j;   // where the redraw scan starts: column and row
     opxy::u32 settled;              // 1 once every dot shows its target and nothing moves
+    opxy::u32 phase;                // 0 still, 1 growing (held, then 1.5 s), 2 dissolving
     opxy::i32 awake;                // Q10 seconds the field still grows after the last hold
+    opxy::i32 fade;                 // Q10 seconds into the dissolve
     opxy::i32 flash;                // bite flash, Q15
     opxy::i32 wander_x, wander_y;   // drift, Q8 dots
     opxy::u16 lfsr;
-    opxy::u16 col0[dots_x + 1], row0[dots_y + 1];  // first simulation cell under each dot column/row
+    opxy::u16 col_q8[dots_x], row_q8[dots_y];       // each dot column's / row's centre, Q8 cells
     opxy::i16 ring_u[48], ring_v[48];               // living chord ring, as the engine's
     opxy::u8 drawn[dot_count];                      // level each dot shows now: 0 hidden .. 5
     opxy::i16 u[2][field_max], v[2][field_max];

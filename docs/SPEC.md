@@ -143,8 +143,10 @@ The halftone alone carries the machine.
 
 - **One halftone:** 36 × 13 filled-circle dots on a 13.3 px grid under the SDK two-page header (nodes
   0–7, texts 0–15). Dots are nodes 8–475; panel from `tools/make_panel.py` (stays under 64 KiB).
-  Dot level 0–5 sets scale (radius 1.5–6 px) and one of the stock greys; level 0 hides the dot.
-- **The field:** Gray-Scott in Q15, F .035 / k .062 / Du .2 / Dv .1, at 36z × 13z cells,
+  Dot level 0–15, as the concept page: radius `1 + 4.8c` px (2.6 px across at level 1, under the
+  3 px legibility floor at the owner's call), onto the 11 stock greys; level 0 hides the dot. Each
+  dot samples the field bilinearly at its centre, so tone falls off softly.
+- **The field:** Gray-Scott in Q15, F .035 (Drift jitters it ±.002) / k .062 / Du .2 / Dv .1, at 36z × 13z cells,
   z = 1–2 in quarter steps from Tone (coarse blobs dark, fine grain bright). A Tone change resamples
   by nearest cell, because bilinear blurs the spots away.
 - **Controls in the field:**
@@ -155,12 +157,16 @@ The halftone alone carries the machine.
   - Organ: an inner ring of smaller seeds.
   - Breath: speckle on each strike, plus the living chord. While held, a tone whose ring level
     falls under half has its patch eaten back. The screen runs the same ring model as the voice,
-    with its own random draws.
-  - Age: grey steps 5 → 2, and past 50 the dots hold in 2 × 2 blocks.
-- **Budget:** the field grows only while notes are held and for 1.5 s after, at about 240 steps a
-  second, then freezes. At most 16 dots redraw a frame, scanned round-robin, so the halftone
-  "develops". At rest nothing changes. `tests/display.cpp` checks valid frames, still at rest, and
-  ≤ 16 a frame at default and heaviest settings.
+    with its own random draws. Each strike speckles up to 40 spots × Breath.
+  - Age: as the concept, 16 − 13·age levels (12 at the default), and past 50 the dots hold in
+    2 × 2 blocks.
+- **Release:** the field grows while notes are held and for 1.5 s after (k .062), then dissolves
+  as the concept did. k ramps .062 → .074 over 2.5 s; a fixed rate either holds or collapses in
+  under 0.5 s. When it's gone (about 2.7 s), the field returns to the chord's seed spots and
+  freezes.
+- **Budget:** about 240 steps a second. At most 16 dots redraw a frame, largest change first, so the
+  halftone "develops". At rest nothing changes. `tests/display.cpp` checks valid frames, still at rest, ≤ 16 a
+  frame at default and heaviest settings, and dissolved 7 s after the last note.
 - **Rest frame:** the chord's seed spots, its shape before it grows.
 
 ## 10. Sound tests (`tests/sound.cpp`)

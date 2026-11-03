@@ -3,8 +3,9 @@
 
 // Reaction's screen: one halftone of a Gray-Scott colony and nothing else. Each stab seeds spots
 // where its chord tones fall on a circle; Tone sets the pattern's scale; Breath's living chord
-// feeds or starves each tone's patch while held; Age posterises and blocks the dots. The field
-// grows while notes sound (and 1.5 s after), then freezes; at most 16 dots redraw a frame.
+// starves each tone's patch while held; Age posterises and blocks the dots. Sixteen dot sizes and
+// bilinear sampling, as the concept page. The field grows while notes sound (and 1.5 s after),
+// dissolves back to the chord's seed spots, then freezes; at most 16 dots redraw a frame.
 namespace reaction {
 namespace screen {
 using opxy::i32;
@@ -14,13 +15,22 @@ using opxy::draw::unit;
 const u32 redraw_budget = 16;
 const i32 pitch_q10 = 13653;                 // 480 / 36 px, Q10
 const i32 left_q10 = 6827, top_q10 = 46 * 1024;
-const u32 level_shade[6] = {0, 3, 5, 7, 8, 10};               // stock greys, palette 0..10
-const i32 level_scale[6] = {unit, 512, 896, 1280, 1664, 2048};  // radius 3 x scale: 1.5 .. 6 px
+// Sixteen levels as the concept: radius 1 + 4.8c px over the authored r = 3 (2.6 px across at
+// level 1, the owner's call over the 3 px legibility floor), onto the 11 stock greys.
+const i32 level_scale[16] = {unit, 451, 560, 669, 778, 887, 997, 1106, 1215, 1324, 1434, 1543, 1652, 1761, 1871, 1980};
+const u32 level_shade[16] = {0, 3, 3, 4, 5, 5, 5, 6, 7, 7, 7, 8, 9, 9, 9, 10};
 const char* const chord_names[8] = {"m7", "m9", "m11", "4ths", "maj9", "organ", "min", "5th"};
 const char* const voicing_names[4] = {"close", "drop2", "spread", "bass5"};
 const char* const titles[8] = {"chord", "bite", "drift", "organ", "voicing", "tone", "age", "breath"};
-// Age's posterising: a level 0..5 shown with 5, 4, 3 or 2 grey steps (no divide in the frame loop).
-const opxy::u8 posterise[4][6] = {{0, 0, 0, 5, 5, 5}, {0, 0, 2, 3, 5, 5}, {0, 1, 2, 4, 4, 5}, {0, 1, 2, 3, 4, 5}};
+// Age's posterising, as the concept: 16 - 13·age levels (3..16), each row a level 0..15's nearest.
+const opxy::u8 posterise[14][16] = {
+    {0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8, 15, 15, 15, 15}, {0, 0, 0, 5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 15, 15, 15},
+    {0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 11, 11, 11, 11, 15, 15}, {0, 0, 3, 3, 3, 6, 6, 6, 9, 9, 9, 12, 12, 12, 15, 15},
+    {0, 0, 2, 2, 5, 5, 5, 8, 8, 10, 10, 10, 12, 12, 15, 15}, {0, 0, 2, 2, 4, 4, 6, 6, 9, 9, 11, 11, 13, 13, 15, 15},
+    {0, 2, 2, 4, 4, 6, 6, 8, 8, 9, 9, 11, 11, 13, 13, 15}, {0, 2, 2, 3, 3, 5, 7, 7, 8, 8, 10, 12, 12, 13, 13, 15},
+    {0, 2, 2, 3, 4, 4, 6, 8, 8, 9, 10, 10, 12, 14, 14, 15}, {0, 1, 1, 3, 4, 5, 5, 7, 8, 10, 10, 11, 12, 14, 14, 15},
+    {0, 1, 2, 2, 4, 5, 6, 8, 8, 9, 10, 11, 12, 12, 14, 15}, {0, 1, 2, 3, 3, 5, 6, 7, 8, 9, 10, 12, 12, 13, 14, 15},
+    {0, 1, 2, 3, 4, 5, 6, 8, 8, 9, 10, 11, 12, 13, 14, 15}, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}};
 
 inline u32 choice(i32 q31, u32 count) { return q31 < 0 ? 0 : ((static_cast<u32>(q31) >> 16) * count) >> 15; }
 inline i32 amount15(i32 q31) { return q31 < 0 ? 0 : q31 >> 16; }
@@ -45,8 +55,15 @@ inline void resize(DisplayState& s, u32 zq) {
         for (u32 c = 0; c < nx * ny; ++c) { s.u[s.side][c] = 32767; s.v[s.side][c] = 0; }
     }
     s.nx = nx; s.ny = ny; s.zq = zq;
-    for (u32 i = 0; i <= dots_x; ++i) s.col0[i] = static_cast<opxy::u16>(i * nx / dots_x);
-    for (u32 j = 0; j <= dots_y; ++j) s.row0[j] = static_cast<opxy::u16>(j * ny / dots_y);
+    // Dot centres in Q8 cells, (i + 0.5)·nx/36 - 0.5, clamped to the field.
+    for (u32 i = 0; i < dots_x; ++i) {
+        const i32 c = static_cast<i32>((2 * i + 1) * nx * 128 / dots_x) - 128;
+        s.col_q8[i] = static_cast<opxy::u16>(c < 0 ? 0 : c > static_cast<i32>((nx - 1) << 8) ? (nx - 1) << 8 : c);
+    }
+    for (u32 j = 0; j < dots_y; ++j) {
+        const i32 c = static_cast<i32>((2 * j + 1) * ny * 128 / dots_y) - 128;
+        s.row_q8[j] = static_cast<opxy::u16>(c < 0 ? 0 : c > static_cast<i32>((ny - 1) << 8) ? (ny - 1) << 8 : c);
+    }
     s.settled = 0;
 }
 
@@ -71,10 +88,10 @@ inline void seed(DisplayState& s, i32 dx, i32 dy, i32 radius, i32 amount) {
     s.settled = 0;
 }
 
-// One Gray-Scott step, F .035 / k .062 / Du .2 / Dv .1, Neumann edges: spots that hold ~20-35%
-// of the field, so stabs read as separate colonies instead of filling it (.04 carpeted it).
-inline void grow(DisplayState& s) {
-    const i32 F = 1147, Fk = 1147 + 2032, Du = 6554, Dv = 3277;
+// One Gray-Scott step, Du .2 / Dv .1, Neumann edges. F about .035 (Drift jitters it, as the
+// concept) holds spots at ~20-35% of the field (.04 carpeted it); k .062 grows, higher dissolves.
+inline void grow(DisplayState& s, i32 F, i32 k) {
+    const i32 Fk = F + k, Du = 6554, Dv = 3277;
     const i32 nx = static_cast<i32>(s.nx), ny = static_cast<i32>(s.ny);
     const opxy::i16* u = s.u[s.side];
     const opxy::i16* v = s.v[s.side];
@@ -121,7 +138,7 @@ inline void strike(DisplayState& s, const opxy::draw::Input& in, i32 strength) {
             seed(s, x, y, 154, (organ * 4) / 5);
         }
     }
-    for (i32 k = 0; k < (breath * 12) >> 15; ++k) {  // breath: speckle on each strike
+    for (i32 k = 0; k < (breath * 40) >> 15; ++k) {  // breath: speckle on each strike, as the concept
         s.lfsr = step(s.lfsr);
         const i32 x = static_cast<i32>((static_cast<u32>(s.lfsr) * (dots_x * 256)) >> 16);
         s.lfsr = step(s.lfsr);
@@ -152,20 +169,19 @@ inline void breathe(DisplayState& s, const opxy::i16* semis, u32 count, i32 brea
     }
 }
 
-// A dot's level 0..5 from the field under it, the strike's flash and Age's posterising.
-inline u32 target(const DisplayState& s, u32 i, u32 j, i32 flash, u32 steps) {
+// A dot's level 0..15: the field bilinearly sampled at its centre, the strike's flash, Age's levels.
+inline u32 target(const DisplayState& s, u32 i, u32 j, i32 flash, u32 levels) {
     const opxy::i16* v = s.v[s.side];
-    // At most 2 x 2 cells sit under a dot (z <= 2), so the mean is a shift.
-    i32 sum = 0, shift = 0;
-    const u32 y1 = s.row0[j + 1] > s.row0[j] ? s.row0[j + 1] : s.row0[j] + 1;
-    const u32 x1 = s.col0[i + 1] > s.col0[i] ? s.col0[i + 1] : s.col0[i] + 1;
-    for (u32 y = s.row0[j]; y < y1 && y < s.row0[j] + 2u; ++y)
-        for (u32 x = s.col0[i]; x < x1 && x < s.col0[i] + 2u; ++x) sum += v[y * s.nx + x];
-    shift = (y1 - s.row0[j] > 1) + (x1 - s.col0[i] > 1);
-    const i32 mean = sum >> shift;
+    const u32 qx = s.col_q8[i], qy = s.row_q8[j];
+    const u32 x0 = qx >> 8, y0 = qy >> 8;
+    const u32 x1 = x0 + 1 < s.nx ? x0 + 1 : x0, y1 = y0 + 1 < s.ny ? y0 + 1 : y0;
+    const i32 fx = static_cast<i32>(qx & 255), fy = static_cast<i32>(qy & 255);
+    const i32 top = (v[y0 * s.nx + x0] * (256 - fx) + v[y0 * s.nx + x1] * fx) >> 8;
+    const i32 bottom = (v[y1 * s.nx + x0] * (256 - fx) + v[y1 * s.nx + x1] * fx) >> 8;
+    const i32 mean = (top * (256 - fy) + bottom * fy) >> 8;
     i32 c = mean * 3 + (mean >> 2);  // x3.25: a grown spot reads as full
-    c += (c * flash) >> 15;                    // bite: the strike flashes brighter
-    return posterise[steps - 2][(clip15(c) * 5 + 16384) >> 15];
+    c += (c * flash) >> 15;          // bite: the strike flashes brighter
+    return posterise[levels - 3][(clip15(c) * 15 + 16384) >> 15];
 }
 
 inline void caption(char* out, u32 slot, i32 value) {
@@ -214,7 +230,7 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
         resize(s, zq);
         for (u32 c = 0; c < 48; ++c) { s.ring_u[c] = 32767; s.ring_v[c] = 0; }
         s.serial = in.note_on_serial;
-        s.awake = 0; s.flash = 0; s.wander_x = s.wander_y = 0;
+        s.awake = 0; s.fade = 0; s.phase = 0; s.flash = 0; s.wander_x = s.wander_y = 0;
         redraw_all = true;
     }
     if (zq != s.zq) resize(s, zq);
@@ -231,17 +247,18 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
         for (u32 c = 0; c < 48; ++c) { s.ring_u[c] = 32767; s.ring_v[c] = 0; }  // every tone present at the strike
         strike(s, in, 14746 + ((amount15(in.slots[1]) * 18021) >> 15));
         s.flash = in.reduced_motion ? 0 : amount15(in.slots[1]);
+        s.phase = 1;
         s.awake = 1536;
     }
-    if (held) s.awake = 1536;
-    if (s.awake > 0) {
-        // Drift: the seeds wander, up to about two dots at 100.
+    if (held) { s.phase = 1; s.awake = 1536; }
+    if (s.phase) {
+        // Drift: the seeds wander, up to about two dots at 100, and the feed rate jitters.
         const i32 drift = amount15(in.slots[2]);
         s.lfsr = step(s.lfsr);
         s.wander_x += ((static_cast<i32>(s.lfsr & 255) - 128) * drift >> 15) - (s.wander_x >> 5);
         s.lfsr = step(s.lfsr);
         s.wander_y += ((static_cast<i32>(s.lfsr & 255) - 128) * drift >> 16) - (s.wander_y >> 5);
-        // Breath's living chord, while held: each tone's patch is fed or starved by its ring level.
+        // Breath's living chord, while held: a tone whose ring level falls under half is eaten back.
         const opxy::i16* semis = semis_flat + (shape - 1) * 5;
         const u32 count = note_count[shape - 1];
         const i32 breath = amount15(in.slots[7]);
@@ -252,32 +269,70 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
                 const i32 level = 32768 - ((breath * (32768 - ((s.ring_u[c] + s.ring_u[c + 1] + s.ring_u[c + 2] + s.ring_u[c + 3]) >> 2))) >> 15);
                 i32 x, y;
                 place_note(s, semis[n], (shape - 1) & 3, unit, x, y);
-                if (level < 16384) seed(s, x, y, 384, (level - 16384) >> 3);  // under half: the patch is eaten back
+                if (level < 16384) seed(s, x, y, 384, (level - 16384) >> 3);
             }
-        const i32 steps = opxy::draw::clamp((elapsed * 240) >> 10, 1, 8);
-        for (i32 k = 0; k < (in.reduced_motion ? 2 : steps); ++k) grow(s);
-        if (!held) s.awake -= elapsed;
+        // Growing: k .062. Dissolving: k ramps .062 -> .074 over 2.5 s (a fixed rate either holds or
+        // collapses in under half a second; the ramp shrinks spots in stages, gone in ~2.7 s).
+        const i32 k = s.phase == 1 ? 2032 : 2032 + ((s.fade < 2560 ? s.fade : 2560) * 157 >> 10);
+        const i32 steps = in.reduced_motion ? 2 : opxy::draw::clamp((elapsed * 240) >> 10, 1, 8);
+        for (i32 n = 0; n < steps; ++n) {
+            s.lfsr = step(s.lfsr);
+            grow(s, 1147 + ((((static_cast<i32>(s.lfsr) - 32768) * 66) >> 15) * drift >> 15), k);
+        }
+        if (s.phase == 1 && !held) {
+            s.awake -= elapsed;
+            if (s.awake <= 0) { s.phase = 2; s.fade = 0; }
+        } else if (s.phase == 2) {
+            s.fade += elapsed;
+            i32 most = 0;
+            for (u32 c = 0; c < s.nx * s.ny; ++c) most = s.v[s.side][c] > most ? s.v[s.side][c] : most;
+            if (most < 1638 || s.fade > 4096) {  // dissolved: back to the chord's seed spots, then still
+                for (u32 c = 0; c < s.nx * s.ny; ++c) { s.u[s.side][c] = 32767; s.v[s.side][c] = 0; }
+                strike(s, in, 22937);
+                s.phase = 0;
+            }
+        }
     }
     if (s.flash) { s.flash -= (s.flash * elapsed * 9) >> 10; if (s.flash < 64) s.flash = 0; s.settled = 0; }
 
-    // Age: fewer grey steps (5 -> 2), and past 50 the dots hold in 2 x 2 blocks.
+    // Age, as the concept: 16 - 13·age levels, and past 50 the dots hold in 2 x 2 blocks.
     const i32 age = amount15(in.slots[6]);
-    const u32 steps = 5 - static_cast<u32>((age * 3) >> 15);
+    const u32 levels = 16 - static_cast<u32>((age * 13 + 16384) >> 15);
     const bool blocks = age > 16384;
     if (s.settled && !redraw_all) return;
-    u32 changed = 0, seen = 0;
-    for (; seen < dot_count && (redraw_all || changed < redraw_budget); ++seen) {
-        const u32 k = s.cursor, i = s.cursor_i, j = s.cursor_j;
-        s.cursor = k + 1 == dot_count ? 0 : k + 1;
-        if (++s.cursor_i == dots_x) { s.cursor_i = 0; s.cursor_j = s.cursor_j + 1 == dots_y ? 0 : s.cursor_j + 1; }
-        const u32 level = target(s, blocks ? i & ~1u : i, blocks ? j & ~1u : j, s.flash, steps);
-        if (!redraw_all && level == s.drawn[k]) continue;
-        s.drawn[k] = static_cast<opxy::u8>(level);
-        if (level) opxy::draw::place(frame, first_dot + k, left_q10 + static_cast<i32>(i) * pitch_q10, top_q10 + static_cast<i32>(j) * pitch_q10,
-                                     level_scale[level], level_shade[level], opxy::draw::fill_and_stroke);
-        else opxy::draw::hide(frame, first_dot + k);
-        ++changed;
+    // Largest change first: dots that differ go into four buckets by |change| (>= 8, 4, 2, 1),
+    // scanned from a rotating start; up to 16 redraw, biggest first. Entries pack i, j and level.
+    opxy::u16 bucket[4][redraw_budget];
+    u32 fill[4] = {0, 0, 0, 0}, differing = 0;
+    u32 i = s.cursor_i, j = s.cursor_j;
+    for (u32 seen = 0; seen < dot_count; ++seen) {
+        const u32 k = j * dots_x + i;
+        const u32 level = target(s, blocks ? i & ~1u : i, blocks ? j & ~1u : j, s.flash, levels);
+        const u32 was = s.drawn[k], d = level > was ? level - was : was - level;
+        if (redraw_all) {
+            s.drawn[k] = static_cast<opxy::u8>(level);
+            if (level) opxy::draw::place(frame, first_dot + k, left_q10 + static_cast<i32>(i) * pitch_q10, top_q10 + static_cast<i32>(j) * pitch_q10,
+                                         level_scale[level], level_shade[level], opxy::draw::fill_and_stroke);
+            else opxy::draw::hide(frame, first_dot + k);
+        } else if (d) {
+            ++differing;
+            const u32 b = d >= 8 ? 0 : d >= 4 ? 1 : d >= 2 ? 2 : 3;
+            if (fill[b] < redraw_budget) bucket[b][fill[b]++] = static_cast<opxy::u16>(i | j << 6 | level << 10);
+        }
+        if (++i == dots_x) { i = 0; j = j + 1 == dots_y ? 0 : j + 1; }
     }
-    if (seen == dot_count && !changed && s.awake <= 0 && !s.flash) s.settled = 1;
+    u32 changed = 0;
+    for (u32 b = 0; b < 4; ++b)
+        for (u32 e = 0; e < fill[b] && changed < redraw_budget; ++e, ++changed) {
+            const u32 di = bucket[b][e] & 63, dj = (bucket[b][e] >> 6) & 15, level = bucket[b][e] >> 10, k = dj * dots_x + di;
+            s.drawn[k] = static_cast<opxy::u8>(level);
+            if (level) opxy::draw::place(frame, first_dot + k, left_q10 + static_cast<i32>(di) * pitch_q10, top_q10 + static_cast<i32>(dj) * pitch_q10,
+                                         level_scale[level], level_shade[level], opxy::draw::fill_and_stroke);
+            else opxy::draw::hide(frame, first_dot + k);
+        }
+    // The next frame's scan starts a row and five columns on, so no corner always waits.
+    s.cursor_i += 5; if (s.cursor_i >= dots_x) s.cursor_i -= dots_x;
+    s.cursor_j = s.cursor_j + 1 == dots_y ? 0 : s.cursor_j + 1;
+    if (!differing && !s.phase && !s.flash) s.settled = 1;
 }
 }

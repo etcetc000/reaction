@@ -17,7 +17,7 @@ opxy::i32 q31(double x) { return x >= 1 ? 0x7fffffff : static_cast<opxy::i32>(x 
 
 // Plays `seconds` at 30 frames a second, a stab every 0.5 s held for 0.2 s when `stabs`; returns the
 // average and peak nodes changed per frame over the last `measure` seconds.
-struct Run { double average; u32 peak, rest_changes; bool valid; };
+struct Run { double average; u32 peak, rest_changes; bool valid, dissolved; };
 Run run(const double (&controls)[8], bool stabs, double seconds, double measure) {
     static reaction::DisplayState state;
     static reaction::Frame frame, previous;
@@ -29,7 +29,7 @@ Run run(const double (&controls)[8], bool stabs, double seconds, double measure)
     for (u32 i = 0; i < 4; ++i) { in.parameters[i] = in.slots[i]; in.shown[i] = static_cast<opxy::u8>(i); }
     in.track = 1;
     in.elapsed = 34;  // 1/30 s, Q10
-    Run r = {0, 0, 0, true};
+    Run r = {0, 0, 0, true, false};
     u32 measured = 0, total = 0;
     const u32 frames = static_cast<u32>(seconds * 30), from = static_cast<u32>((seconds - measure) * 30);
     for (u32 n = 0; n < frames; ++n) {
@@ -45,9 +45,11 @@ Run run(const double (&controls)[8], bool stabs, double seconds, double measure)
         if (n >= from && n) { total += changed; ++measured; r.peak = changed > r.peak ? changed : r.peak; }
     }
     r.average = measured ? double(total) / measured : 0;
-    // Then nothing plays: after the field freezes and the dots catch up, frames must stop changing.
+    // Then nothing plays: the colony grows 1.5 s more, dissolves (up to 4 s) back to the chord's seed
+    // spots and freezes; once the dots catch up, frames must stop changing.
     in.held_notes = 0;
-    for (u32 n = 0; n < 150; ++n) reaction::display(state, in, frame);
+    for (u32 n = 0; n < 210; ++n) reaction::display(state, in, frame);
+    r.dissolved = state.phase == 0;
     for (u32 n = 0; n < 30; ++n) {
         previous = frame;
         reaction::display(state, in, frame);
@@ -68,6 +70,7 @@ int main() {
     check(a.peak <= 16 && b.peak <= 16, "screen: more than 16 dots redrawn in a frame");
     check(a.rest_changes == 0 && b.rest_changes == 0 && c.rest_changes == 0, "screen: moves at rest");
     check(a.average > 2, "screen: barely moves while stabs play");
+    check(a.dissolved && b.dissolved, "screen: the colony has not dissolved 7 s after the last note");
     if (!failures) std::puts("PASS reaction screen tests");
     return failures ? 1 : 0;
 }
