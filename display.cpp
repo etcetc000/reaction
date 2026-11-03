@@ -15,10 +15,10 @@ using opxy::draw::unit;
 const u32 redraw_budget = 16;
 const i32 pitch_q10 = 19661;                 // 480 / 25 px, Q10
 const i32 left_q10 = 9830, top_q10 = 50381;  // 9 rows centred in y 38..214
-// Sixteen levels as the concept, its radius 1 + 4.8c px scaled to this grid's 19.2 px pitch
-// (x1.44: 3.8 .. 16.7 px across) over the authored r = 4.5, onto the 11 stock greys.
-const i32 level_scale[16] = {unit, 433, 537, 642, 747, 852, 957, 1062, 1167, 1271, 1376, 1481, 1586, 1691, 1796, 1901};
-const u32 level_shade[16] = {0, 3, 3, 4, 5, 5, 5, 6, 7, 7, 7, 8, 9, 9, 9, 10};
+// Line engraving (screen revision 04, h5): each dot is a 14 px, 45-degree stroke scaled 0.3 + 1.65c
+// (up to 27 px, the diagonal pitch, so dense colony joins into unbroken lines), greys 6..10.
+const i32 level_scale[16] = {unit, 508, 610, 712, 815, 917, 1020, 1122, 1225, 1327, 1429, 1532, 1634, 1737, 1840, 1942};
+const u32 level_shade[16] = {0, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10};
 const char* const field_names[8] = {"clstr", "min3", "maj3", "4ths", "5ths", "6ths", "oct", "spars"};
 const char* const titles[8] = {"seed", "bite", "drift", "organ", "field", "tone", "age", "breath"};
 // Age's posterising, as the concept: 16 - 13·age levels (3..16), each row a level 0..15's nearest.

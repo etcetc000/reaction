@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes panel.svg.fragment: the SDK two-page header (nodes 0-7, texts 0-15), the halftone's
-25 x 9 dots (nodes 8-232) and the 11 stock greys. Run from the repo root:
+"""Writes panel.svg.fragment: the SDK two-page header (nodes 0-7, texts 0-15), the engraved
+25 x 9 strokes (nodes 8-232) and the 11 stock greys. Run from the repo root:
 python3 tools/make_panel.py > panel.svg.fragment
 Grid and greys must match display.h (dots_x, dots_y, pitch) and display.cpp (level shades).
 """
@@ -19,14 +19,15 @@ out += [f'<path id="reaction_node_{i}" transform="matrix(1 0 0 1 {60 * i} 0)" d=
         for i, c in enumerate(BARS)]
 out += [f'<text id="reaction_text_{i}" transform="matrix(1 0 0 1 {x} {y})" fill="{c}" font-family="UniversNextPro-Light" font-size="{s}px">-</text>'
         for i, (x, y, c, s) in enumerate(TEXTS)]
-# The halftone: one filled circle per dot (radius 4.5, scaled by display.cpp), written as matriXY's
-# circles that draw on the device: transform first, then cx="0" cy="0".
-out.append('<!-- halftone dots -->')
+# Line engraving: one filled 14 x 1.2 px stroke per dot at 45 degrees ('/'), scaled by display.cpp;
+# transform first, as the header's paths that draw on the device.
+STROKE = 'M-4.5255,5.374 L5.374,-4.5255 L4.5255,-5.374 L-5.374,4.5255 Z'
+out.append('<!-- engraved strokes -->')
 for j in range(DOTS_Y):
     for i in range(DOTS_X):
         n = 8 + j * DOTS_X + i
         x, y = PITCH * (i + .5), TOP + PITCH * j
-        out.append(f'  <circle id="reaction_node_{n}" transform="matrix(1 0 0 1 {x:.1f} {y:.1f})" cx="0" cy="0" r="4.5" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>')
+        out.append(f'  <path id="reaction_node_{n}" transform="matrix(1 0 0 1 {x:.1f} {y:.1f})" d="{STROKE}" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>')
 out += [f'  <circle id="reaction_palette_{i}" cx="640" cy="0" r="1" fill="{g}" stroke="{g}" stroke-width="1"/>' for i, g in enumerate(STOCK)]
 out.append('</g>')
 print('\n'.join(out))

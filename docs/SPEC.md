@@ -139,6 +139,12 @@ Designed with operator-design (`Code/operator-design/screens/reaction/`): subjec
 (P15 cell field, halftone), frames pass 02 picked v3, with every diagram removed at the owner's call.
 The halftone alone carries the machine.
 
+**Revision 2026-11-03 (operator-design passes 03–04):** the filled white halftone read as the stock punch-in
+fx, so each dot is now a line-engraving stroke (pass 04 h5): a filled 14 × 1.2 px path at 45° ('/'),
+scaled 0.3 + 1.65c (up to the 27 px diagonal pitch, so dense colony joins into unbroken lines), greys 6–10
+(`level_scale` / `level_shade`). Field, grid, node count and redraw budget are unchanged; "dot" below means
+one stroke.
+
 - **One halftone:** 25 × 9 filled-circle dots on a 19.2 px grid under the SDK two-page header (nodes
   0–7, texts 0–15). Dots are nodes 8–232 (every working device screen stays within 256 nodes; 476
   drew nothing); circles carry `cx="0" cy="0"` after the transform; panel from `tools/make_panel.py`.
