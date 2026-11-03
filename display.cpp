@@ -13,11 +13,11 @@ using opxy::u32;
 using opxy::draw::unit;
 
 const u32 redraw_budget = 16;
-const i32 pitch_q10 = 13653;                 // 480 / 36 px, Q10
-const i32 left_q10 = 6827, top_q10 = 46 * 1024;
-// Sixteen levels as the concept: radius 1 + 4.8c px over the authored r = 3 (2.6 px across at
-// level 1, the owner's call over the 3 px legibility floor), onto the 11 stock greys.
-const i32 level_scale[16] = {unit, 451, 560, 669, 778, 887, 997, 1106, 1215, 1324, 1434, 1543, 1652, 1761, 1871, 1980};
+const i32 pitch_q10 = 19661;                 // 480 / 25 px, Q10
+const i32 left_q10 = 9830, top_q10 = 50381;  // 9 rows centred in y 38..214
+// Sixteen levels as the concept, its radius 1 + 4.8c px scaled to this grid's 19.2 px pitch
+// (x1.44: 3.8 .. 16.7 px across) over the authored r = 4.5, onto the 11 stock greys.
+const i32 level_scale[16] = {unit, 433, 537, 642, 747, 852, 957, 1062, 1167, 1271, 1376, 1481, 1586, 1691, 1796, 1901};
 const u32 level_shade[16] = {0, 3, 3, 4, 5, 5, 5, 6, 7, 7, 7, 8, 9, 9, 9, 10};
 const char* const chord_names[8] = {"m7", "m9", "m11", "4ths", "maj9", "organ", "min", "5th"};
 const char* const voicing_names[4] = {"close", "drop2", "spread", "bass5"};
@@ -38,9 +38,9 @@ inline opxy::u16 step(opxy::u16 s) { return static_cast<opxy::u16>((s >> 1) ^ (-
 inline u32 interval(i32 semi) { u32 x = static_cast<u32>(semi + 24); while (x >= 12) x -= 12; return x; }
 inline i32 clip15(i32 x) { return x < 0 ? 0 : x > 32767 ? 32767 : x; }
 
-// Simulation size for a scale in quarters (4..8): 36z x 13z cells.
+// Simulation size for a scale in quarters (6..12): 25z x 9z cells.
 inline void resize(DisplayState& s, u32 zq) {
-    const u32 nx = 9 * zq, ny = (13 * zq + 2) >> 2;
+    const u32 nx = (25 * zq + 2) >> 2, ny = (9 * zq + 2) >> 2;
     if (s.nx) {  // nearest-cell resample: bilinear blurs the spots until they die
         opxy::i16* du = s.u[s.side ^ 1];
         opxy::i16* dv = s.v[s.side ^ 1];
@@ -115,13 +115,13 @@ inline void grow(DisplayState& s, i32 F, i32 k) {
 
 // Where a chord note seeds, Q8 dots: on a circle around the field's centre, stretched to its width.
 inline void place_note(const DisplayState& s, i32 semi, u32 voicing, i32 scale_q10, i32& x, i32& y) {
-    const i32 radius = (voicing == 0 ? 768 : voicing == 2 ? 1280 : 960) + (voicing == 2 && semi > 12 ? 384 : 0);
+    const i32 radius = (voicing == 0 ? 533 : voicing == 2 ? 889 : 667) + (voicing == 2 && semi > 12 ? 267 : 0);
     i32 tenths = static_cast<i32>(interval(semi)) * 300 + 2700;  // the root at the top
     if (tenths >= 3600) tenths -= 3600;
     const i32 cosine_at = tenths + 900 >= 3600 ? tenths - 2700 : tenths + 900;
     const i32 r = (radius * scale_q10) >> 10;
-    x = 18 * 256 + ((opxy::draw::sine(cosine_at) * r * 2) >> 10) + s.wander_x;
-    y = 1664 + ((opxy::draw::sine(tenths) * r * 7) >> 13) + s.wander_y;
+    x = 3200 + ((opxy::draw::sine(cosine_at) * r * 2) >> 10) + s.wander_x;  // centre 12.5, 4.5 dots
+    y = 1152 + ((opxy::draw::sine(tenths) * r * 7) >> 13) + s.wander_y;
 }
 
 // The chord's seeds: a strike, or the rest shape when the chord or voicing changes.
@@ -221,7 +221,7 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
     opxy::draw::page_header(s.header, in, frame, titles, values, 0, pages);
 
     const i32 elapsed = opxy::draw::clamp(in.elapsed, 0, 102);
-    const u32 zq = 4 + ((static_cast<u32>(amount15(in.slots[5])) * 4 + 16384) >> 15);
+    const u32 zq = 6 + ((static_cast<u32>(amount15(in.slots[5])) * 6 + 16384) >> 15);
     const u32 shape = choice(in.slots[0], 8) * 4 + choice(in.slots[4], 4) + 1;
     bool redraw_all = false;
     if (!s.shape) {  // first frame after reset: the rest shape, every dot placed

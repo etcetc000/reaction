@@ -2,10 +2,11 @@
 #include <opxy/page_header.hpp>
 
 namespace reaction {
-// The halftone: 36 x 13 dots on a 13.3 px grid under the two-page header (nodes 0-7).
-const opxy::u32 dots_x = 36, dots_y = 13, dot_count = dots_x * dots_y, first_dot = 8;
-// Gray-Scott cells: 36z x 13z, z = 1..2 in quarter steps set by Tone (coarse dark, fine bright).
-const opxy::u32 field_max = 72 * 26;
+// The halftone: 25 x 9 dots on a 19.2 px grid under the two-page header (nodes 0-7). Every screen
+// that draws on the device stays within 256 nodes; 476 drew nothing.
+const opxy::u32 dots_x = 25, dots_y = 9, dot_count = dots_x * dots_y, first_dot = 8;
+// Gray-Scott cells: 25z x 9z, z = 1.5..3 in quarter steps set by Tone (coarse dark, fine bright).
+const opxy::u32 field_max = 75 * 27;
 
 // Matches resources.display in definition.json: paths, points, nodes, texts, palette.
 using Frame = opxy::draw::Frame<0, 0, first_dot + dot_count, 16, 11>;

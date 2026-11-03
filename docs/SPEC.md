@@ -141,12 +141,13 @@ Designed with operator-design (`Code/operator-design/screens/reaction/`): subjec
 (P15 cell field, halftone), frames pass 02 picked v3, with every diagram removed at the owner's call.
 The halftone alone carries the machine.
 
-- **One halftone:** 36 × 13 filled-circle dots on a 13.3 px grid under the SDK two-page header (nodes
-  0–7, texts 0–15). Dots are nodes 8–475; panel from `tools/make_panel.py` (stays under 64 KiB).
+- **One halftone:** 25 × 9 filled-circle dots on a 19.2 px grid under the SDK two-page header (nodes
+  0–7, texts 0–15). Dots are nodes 8–232 (every working device screen stays within 256 nodes; 476
+  drew nothing); circles carry `cx="0" cy="0"` after the transform; panel from `tools/make_panel.py`.
   Dot level 0–15, as the concept page: radius `1 + 4.8c` px (2.6 px across at level 1, under the
   3 px legibility floor at the owner's call), onto the 11 stock greys; level 0 hides the dot. Each
   dot samples the field bilinearly at its centre, so tone falls off softly.
-- **The field:** Gray-Scott in Q15, F .035 (Drift jitters it ±.002) / k .062 / Du .2 / Dv .1, at 36z × 13z cells,
+- **The field:** Gray-Scott in Q15, F .035 (Drift jitters it ±.002) / k .062 / Du .2 / Dv .1, at 25z × 9z cells,
   z = 1–2 in quarter steps from Tone (coarse blobs dark, fine grain bright). A Tone change resamples
   by nearest cell, because bilinear blurs the spots away.
 - **Controls in the field:**
