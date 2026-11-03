@@ -167,6 +167,39 @@ void test_ratios() {
     std::printf("  mul_u32_q28 worst relative error %.3g\n", worst);
     check(worst <= 1.0 / 1048576, "6 ratios");
 }
+
+// Breath: held, the chord's tones fade in and out on their own; at 0 they hold still. Reads each
+// tone's applied level per block (the detuned saw pair's beating hides it in a spectrum).
+void test_living() {
+    const opxy::i16 m9[5] = {0, 3, 7, 10, 14};
+    for (int b = 0; b < 2; ++b) {
+        static Voice voice;
+        static Shared shared;
+        Patch patch;
+        patch.p[breath] = b ? 0x7fffffff : 0;
+        opxy::u32 pitch[opxy::block_frames];
+        for (unsigned i = 0; i < opxy::block_frames; ++i) pitch[i] = increment(261.6256);
+        opxy::i32 out[opxy::block_frames];
+        initialize(voice, shared, 3);
+        start(voice, shared, 3);
+        double deepest = 1, least_present = 1;
+        unsigned present[5] = {0, 0, 0, 0, 0}, blocks = 0;
+        for (unsigned block = 0; block < 44100 * 12 / 64; ++block) {
+            render(voice, shared, 3, out, patch.p, pitch);
+            if (block < 689) continue;  // the first second: the strike, before any breath
+            ++blocks;
+            for (unsigned t = 0; t < 5; ++t) {
+                const double level = tone_level(voice, m9[t], voice.smooth[s_breath] >> 16) / 32768.0;
+                deepest = std::fmin(deepest, level);
+                present[t] += level > .5;
+            }
+        }
+        for (unsigned t = 0; t < 5; ++t) least_present = std::fmin(least_present, double(present[t]) / blocks);
+        std::printf("  living chord, breath %d: deepest dip %.2f, least-present tone %.0f%% of the time\n", b, deepest, 100 * least_present);
+        if (b) { check(deepest < .5, "7 living: no tone breathes out at breath 1"); check(least_present > .6, "7 living: a tone is mostly gone"); }
+        else check(deepest == 1, "7 living: tones move at breath 0");
+    }
+}
 }
 
 int main() {
@@ -174,6 +207,7 @@ int main() {
     test_bounded();
     test_pitch();
     test_bite();
+    test_living();
     (void)chords;
     if (!failures) std::puts("PASS reaction sound tests");
     return failures ? 1 : 0;

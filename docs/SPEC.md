@@ -84,6 +84,14 @@ Per block: `inc[n] = mul_u32_q28(pitch[0], ratio_q28[semis+12])`.
 - Sum notes and scale by `1/count` (table of five reciprocals).
 - Breath: LFSR white noise × envelope starting at `0.5 × breath` on `start()`, decaying with τ = 12 ms
   (per-sample Q31 coefficient 0.998112) *(ref 0.25, 12 ms)*.
+- **Living chord** (Breath also sets this): a 48-cell Gray-Scott ring in the voice, four cells per
+  interval above the root (the screen's pitch-class circle). Each chord tone re-seeds its cells
+  `(0.1 + 0.4 × breath)` times a second; a spot eats that interval's substrate `u`, so the tone's
+  level `1 − breath × (1 − mean u)` fades until the spot dies, and spots spreading to a neighbour
+  interval fade both. Q15, F .035, k .062, Du .2, Dv .1, stepped every other block: at Breath 1 a
+  tone dips to about 13% and is present about 70–90% of the time; at Breath 0 nothing moves. A new
+  note starts with every tone present. Test 7 reads the applied levels (the detuned pair's beating
+  hides them in a spectrum).
 
 ## 6. Bite filter
 

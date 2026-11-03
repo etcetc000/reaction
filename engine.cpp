@@ -78,7 +78,58 @@ inline void start(Voice& v, Shared&, u32 owner) {
     v.ic1 = v.ic2 = v.held = 0;
     v.hold_count = 0;
     v.benv = v.breath = opxy::q31::maximum;
+    for (unsigned c = 0; c < ring_cells; ++c) { v.ring_u[c] = 32767; v.ring_v[c] = 0; }  // every tone present at the strike
+    v.ring_tick = 0;
     if (!v.lfsr) v.lfsr = static_cast<u16>((0xace1u ^ owner) | 1u);
+}
+
+// The interval of a chord note above the root, 0..11 (semis span -12..35; no divide).
+inline u32 interval(i32 semi) {
+    u32 x = static_cast<u32>(semi + 24);
+    while (x >= 12) x -= 12;
+    return x;
+}
+
+// Living chord (Breath): a 48-cell Gray-Scott ring, four cells per interval above the root.
+// Chord tones re-seed now and then; a spot eats its cells' substrate u, and that tone fades
+// until the spot dies. F .035, k .062, Du .2, Dv .1, stepped every other block: each tone is
+// present ~85-95% of the time and breathes out ~0.3 times a second (numpy prototype).
+inline void breathe(Voice& v, const i16* semis, u32 count, i32 breath) {
+    if (++v.ring_tick & 1) return;
+    // Re-seed each chord tone at (0.1 + 0.4·breath) a second: 65536 × rate × 2 / 689 per step.
+    const i32 chance = 19 + ((76 * (breath >> 16)) >> 15);
+    for (u32 n = 0; n < count; ++n) {
+        v.lfsr = step(v.lfsr);
+        if (v.lfsr >= chance) continue;
+        const u32 c = interval(semis[n]) * 4;
+        for (u32 j = c + 1; j < c + 3; ++j) {
+            if (v.ring_v[j] < 26214) v.ring_v[j] = 26214;
+            if (v.ring_u[j] > 13107) v.ring_u[j] = 13107;
+        }
+    }
+    // One Euler step in place around the ring, keeping each cell's old value for its neighbour.
+    const i32 F = 1147, Fk = 1147 + 2032, Du = 6554, Dv = 3277;
+    const i32 first_u = v.ring_u[0], first_v = v.ring_v[0];
+    i32 left_u = v.ring_u[ring_cells - 1], left_v = v.ring_v[ring_cells - 1];
+    for (u32 c = 0; c < ring_cells; ++c) {
+        const i32 cu = v.ring_u[c], cv = v.ring_v[c];
+        const i32 ru = c + 1 < ring_cells ? v.ring_u[c + 1] : first_u;
+        const i32 rv = c + 1 < ring_cells ? v.ring_v[c + 1] : first_v;
+        const i32 uvv = (((cu * cv) >> 15) * cv) >> 15;
+        const i32 nu = cu + ((Du * (left_u + ru - 2 * cu)) >> 15) - uvv + ((F * (32768 - cu)) >> 15);
+        const i32 nv = cv + ((Dv * (left_v + rv - 2 * cv)) >> 15) + uvv - ((Fk * cv) >> 15);
+        v.ring_u[c] = static_cast<i16>(nu < 0 ? 0 : nu > 32767 ? 32767 : nu);
+        v.ring_v[c] = static_cast<i16>(nv < 0 ? 0 : nv > 32767 ? 32767 : nv);
+        left_u = cu;
+        left_v = cv;
+    }
+}
+
+// A note's level, Q15 (32768 = full): its cells' substrate, as deep as Breath asks.
+inline i32 tone_level(const Voice& v, i32 semi, i32 breath_q15) {
+    const u32 c = interval(semi) * 4;
+    const i32 u = (v.ring_u[c] + v.ring_u[c + 1] + v.ring_u[c + 2] + v.ring_u[c + 3]) >> 2;
+    return 32768 - ((breath_q15 * (32768 - u)) >> 15);
 }
 
 inline void initialize(Voice& v, Shared& shared, u32 owner) {
@@ -108,7 +159,7 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     v.lfsr = step(v.lfsr);
     v.walk += multiply(static_cast<i32>(static_cast<i16>(v.lfsr)) * 32768 - v.walk, walk_coef);
     const i32 drift = v.smooth[s_drift];
-    const i32 wander = clamp(v.walk, 1 << 26) * 32;
+    const i32 wander = clamp(v.walk, (1 << 26) - 1) * 32;
     const i32 spread_q8 = 512 + multiply(drift, 13 * 256);
     const i32 wobble_q8 = multiply(multiply(wander, drift), 358);  // ±1.4 cents
     const u32 det_a = cents_ratio_q28(wobble_q8 - spread_q8);
@@ -125,21 +176,25 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     const i32 organ = v.smooth[s_organ];
     const i32 saw_gain_q14 = (opxy::q31::maximum - multiply(organ, 0x4ccccccd)) >> 17;
     const i32 organ_gain_q15 = (0x0d70a3d7 + multiply(organ, 0x5999999a)) >> 16;
+    breathe(v, semis, count, v.smooth[s_breath]);
+    const i32 breath_q15 = v.smooth[s_breath] >> 16;
     for (unsigned i = 0; i < opxy::block_frames; ++i) v.mix[i] = 0;
     for (u32 n = 0; n < count; ++n) {
+        const i32 level = tone_level(v, semis[n], breath_q15);
+        const i32 saw_gain = (saw_gain_q14 * level) >> 15, organ_gain = (organ_gain_q15 * level) >> 15;
         // Separate short passes keep Blackfin's registers from spilling.
         u32 pa = v.phase_a[n], pb = v.phase_b[n];
         const u32 ia = v.inc_a[n], ib = v.inc_b[n];
         const u32 ra = blep_reciprocal(ia), rb = blep_reciprocal(ib);
         for (unsigned i = 0; i < opxy::block_frames; ++i) {
-            v.mix[i] += ((saw(pa, ia, ra) + saw(pb, ib, rb)) * saw_gain_q14) >> 15;
+            v.mix[i] += ((saw(pa, ia, ra) + saw(pb, ib, rb)) * saw_gain) >> 15;
             pa += ia;
             pb += ib;
         }
         u32 po = v.phase_a[n] << 1;
         const u32 io = ia << 1;
         for (unsigned i = 0; i < opxy::block_frames; ++i) {
-            v.mix[i] += (sine[po >> 20] * organ_gain_q15) >> 15;
+            v.mix[i] += (sine[po >> 20] * organ_gain) >> 15;
             po += io;
         }
         v.phase_a[n] = pa;
