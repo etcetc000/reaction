@@ -16,11 +16,11 @@ Header titles are lowercase.
 
 | Slot | Page / pos | id | Mapping | Default | Engine meaning |
 |---|---|---|---|---|---|
-| 0 | 1 / 1 | chord | enum m7 m9 m11 4ths maj9 organ min 5th | m9 | chord table (§3) |
+| 0 | 1 / 1 | seed | enum 1..64 | 9 | voicing start (§3) |
 | 1 | 1 / 2 | bite | 0..1 | 0.60 | filter-envelope depth (§6) |
 | 2 | 1 / 3 | drift | 0..1 | 0.35 | detune + wander (§4) |
 | 3 | 1 / 4 | organ | 0..1 | 0.20 | saw ↔ organ partial (§5) |
-| 4 | 2 / 1 | voicing | enum close drop2 spread bass5 | close | §3 |
+| 4 | 2 / 1 | field | enum clstr min3 maj3 4ths 5ths 6ths oct spars | maj3 | voicing spacing (§3) |
 | 5 | 2 / 2 | tone | exp 200..8000 Hz | 0.32 (≈650 Hz) | filter base cutoff (§6) |
 | 6 | 2 / 3 | age | 0..1 | 0.30 | decimation + bit loss (§7) |
 | 7 | 2 / 4 | breath | 0..1 | 0.25 | attack noise burst (§5) |
@@ -39,29 +39,27 @@ Smooth every continuous control with a one-pole toward its target each sample or
 - `mul_u32_q28(inc, ratio)`: 32×32→high bits via 16-bit halves. Unit-test it against `double` for
   every ratio and 20 increments from 20 Hz to 5 kHz: error ≤ 1 part in 2^20.
 
-## 3. Chord and voicing (per block)
+## 3. Seed and field: voicings grown by reaction-diffusion (per block)
 
-Read `pitch[0]` once per block (bends at 1.45 ms granularity are fine). Build at most **5** notes.
+Read `pitch[0]` once per block (bends at 1.45 ms granularity are fine). Play at most **5** notes.
 
-| chord | semitones |
-|---|---|
-| m7 | 0 3 7 10 |
-| m9 | 0 3 7 10 14 |
-| m11 | 0 3 7 10 17 |
-| 4ths | 0 5 10 15 20 |
-| maj9 | 0 4 7 11 14 |
-| organ | 0 7 12 16 19 |
-| min | 0 3 7 |
-| 5th | 0 7 12 |
+The chord is not a hand table: `tools/rd_voicings.py` grows each voicing on a 1-D Gray-Scott line
+(F .04, k .06, Du .1, Dv .05, no-flux ends, 4000 steps) around the played note, and its settled spots
+are the chord tones.
 
-| voicing | rule (applied to the list above) |
-|---|---|
-| close | as listed |
-| drop2 | second-highest note −12 |
-| spread | notes at even index ≥ 2 get +12 |
-| bass5 | prepend root −12, then keep the lowest 5 |
+- **Field** (8) sets the regime: how many cells make one semitone (wavelength 9.46 cells ÷ the target
+  gap), so spots settle about that many semitones apart: `clstr` 2, `min3` 3, `maj3` 4, `4ths` 5,
+  `5ths` 7, `6ths` 9, `oct` 12; `spars` uses kill .0625, so only a few irregular spots survive.
+- **Seed** (64) sets the start: a seed at the root cell plus 1–4 random ones, a lumpy feed landscape
+  (three smooth sine waves) that spaces spots unevenly, and a ±12% detune of the semitone lattice.
+- **Tones:** the spot nearest the root cell is the root (0). Then the nearest others, above the root
+  preferred (a note below costs three times its distance), up to five, inside −12..+35. A lone root
+  gets its octave.
 
-Precompute a const table `semis[8][4][5]` + `count[8][4]` and a const `ratio_q28[48]` (index s+12).
+64 × 8 = 512 voicings (384 distinct), from familiar m7-like stacks to experimental clusters and
+sparse dyads. The generator measures the mean gap per field and checks every voicing (root
+present, 2–5 distinct tones, in range). Precompute `semis_flat[512 × 5]` + `note_count[512]` (index
+seed × 8 + field) and a const `ratio_q28[48]` (index s+12).
 Per block: `inc[n] = mul_u32_q28(pitch[0], ratio_q28[semis+12])`.
 
 ## 4. Oscillators
@@ -125,7 +123,7 @@ struct Voice {
     i32 held;                      // last held output sample for Age
     i32 smooth[6];                 // bite tone drift organ age breath
     u16 lfsr, hold_count;
-    u8  notes, chord, voicing, initialized;
+    u8  notes, initialized;
 };
 struct Shared {};
 ```
@@ -151,8 +149,8 @@ The halftone alone carries the machine.
   z = 1–2 in quarter steps from Tone (coarse blobs dark, fine grain bright). A Tone change resamples
   by nearest cell, because bilinear blurs the spots away.
 - **Controls in the field:**
-  - Chord and Voicing: where each stab seeds, a circle of spots by interval, stretched to the
-    width. A change re-seeds, so it reads even at rest.
+  - Seed and Field: where each stab seeds, a circle of spots by interval, stretched to the
+    width; Field widens the circle (clusters tight, octaves wide), notes past the octave ring outside. A change re-seeds, so it reads even at rest.
   - Bite: seed strength and a 110 ms brightness flash.
   - Drift: the seeds wander.
   - Organ: an inner ring of smaller seeds.
@@ -172,14 +170,14 @@ The halftone alone carries the machine.
 
 ## 10. Sound tests (`tests/sound.cpp`)
 
-1. **Bounded** — every enum value × control corners × restarts: output within `outputPeakQ31`.
-2. **Pitch** — `min` chord, close voicing, A3 root: DFT bins at 220.0, 261.6, 329.6 Hz are the three
-   largest peaks below 400 Hz, each within ±3 cents (use a 16384-point window after 0.5 s).
+1. **Bounded** — all 512 voicings × eight control corners each (all 64 across voicings) × restarts: output within `outputPeakQ31`.
+2. **Pitch** — the default voicing (seed 9, maj3), A3 root: the table's tones between 100 and 400 Hz are
+   as many largest peaks there, each within ±3 cents (use a 16384-point window after 0.5 s).
 3. **Bite** — Bite = 1: spectral centroid of 0–50 ms > 2 × centroid of 300–400 ms. Bite = 0: ratio < 1.3.
-4. **Voicing** — `bass5` produces energy at root/2; `close` does not (> 20 dB difference).
+4. **Voicing table** — every voicing has its root and 2–5 distinct tones inside −12..+35.
 5. **Silence** — Breath = 0, start then render with organ = 0 and Tone at minimum after 4 s: RMS below
    −70 dBFS (no DC, no denormal-like hiss from the LFSR path).
 6. **Ratios** — `mul_u32_q28` accuracy test from §2.
 7. **CPU** — the estimate printed by `sdk.py test` ≤ 15,000 instructions/voice block at the heaviest
-   setting (m9 or 4ths, spread, organ 1, age 1). If above: share one table read between a note's two saws
+   setting (five tones, organ 1, age 1). If above: share one table read between a note's two saws
    by using a fixed phase offset instead of a second detuned phase, then re-measure.

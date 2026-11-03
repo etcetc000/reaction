@@ -9,8 +9,7 @@ namespace {
 using namespace reaction;
 const double fs = 44100.0, pi = 3.14159265358979323846;
 const opxy::i32 peak = 536870912;  // definition.json outputPeakQ31
-enum { chord, bite, drift, organ, voicing, tone, age, breath };
-const char* const chords[8] = {"m7", "m9", "m11", "4ths", "maj9", "organ", "min", "5th"};
+enum { seed, bite, drift, organ, field, tone, age, breath };
 int failures = 0;
 
 void check(bool ok, const char* what) {
@@ -24,8 +23,8 @@ opxy::u32 increment(double hz) { return static_cast<opxy::u32>(std::llround(hz /
 struct Patch {
     opxy::i32 p[8];
     Patch() {
-        p[chord] = choice(1, 8); p[bite] = q31(0.6); p[drift] = q31(0.35); p[organ] = q31(0.2);
-        p[voicing] = choice(0, 4); p[tone] = q31(0.32); p[age] = q31(0.3); p[breath] = q31(0.25);
+        p[seed] = choice(8, 64); p[bite] = q31(0.6); p[drift] = q31(0.35); p[organ] = q31(0.2);
+        p[field] = choice(2, 8); p[tone] = q31(0.32); p[age] = q31(0.3); p[breath] = q31(0.25);
     }
 };
 
@@ -75,11 +74,12 @@ void test_bounded() {
     opxy::i32 out[opxy::block_frames];
     opxy::u32 pitch[opxy::block_frames];
     bool bounded = true, sounding = false;
-    for (unsigned shape = 0; shape < 32; ++shape)
-        for (unsigned corner = 0; corner < 64; ++corner) {
+    for (unsigned shape = 0; shape < 512; ++shape)
+        for (unsigned c = 0; c < 8; ++c) {  // every voicing, eight corners each, all 64 across shapes
+            const unsigned corner = (c * 8 + shape) & 63;
             Patch patch;
-            patch.p[chord] = choice(shape / 4, 8);
-            patch.p[voicing] = choice(shape % 4, 4);
+            patch.p[seed] = choice(shape / 8, 64);
+            patch.p[field] = choice(shape % 8, 8);
             const unsigned continuous[6] = {bite, drift, organ, tone, age, breath};
             for (unsigned k = 0; k < 6; ++k) patch.p[continuous[k]] = corner & (1u << k) ? 0x7fffffff : 0;
             const opxy::u32 inc = increment(pitches[(shape + corner) % 3]);
@@ -100,7 +100,8 @@ void test_bounded() {
 
 void test_pitch() {
     Patch patch;
-    patch.p[chord] = choice(6, 8);  // min
+    patch.p[seed] = choice(8, 64);  // the default voicing, seed 9 maj3: its tones under 400 Hz at A3
+    patch.p[field] = choice(2, 8);
     patch.p[drift] = 0;
     patch.p[organ] = 0;
     patch.p[bite] = 0;
@@ -108,8 +109,17 @@ void test_pitch() {
     patch.p[age] = 0;
     patch.p[breath] = 0;
     const std::vector<double> x = play(patch, 220.0, 22050 + 16384);
-    // Three largest local maxima below 400 Hz on a 0.25 Hz grid, refined to 0.01 Hz.
-    double best[3] = {0, 0, 0}, at[3] = {0, 0, 0};
+    // The table's tones between 100 and 400 Hz, and as many largest local maxima there on a 0.25 Hz
+    // grid, refined to 0.01 Hz.
+    const unsigned shape = 8 * 8 + 2;
+    double expected[5];
+    unsigned want = 0;
+    for (unsigned n = 0; n < note_count[shape]; ++n) {
+        const double hz = 220.0 * std::pow(2.0, semis_flat[shape * 5 + n] / 12.0);
+        if (hz >= 100 && hz < 400) expected[want++] = hz;
+    }
+    check(want >= 3, "2 pitch: the default voicing has under three tones at A3");
+    double best[5] = {0, 0, 0, 0, 0}, at[5] = {0, 0, 0, 0, 0};
     double previous = 0, current = magnitude(x, 22050, 16384, 100);
     for (double hz = 100.25; hz < 400; hz += 0.25) {
         const double next = magnitude(x, 22050, 16384, hz);
@@ -119,9 +129,9 @@ void test_pitch() {
                 const double m = magnitude(x, 22050, 16384, f);
                 if (m > peak_m) { peak_m = m; peak_hz = f; }
             }
-            for (unsigned k = 0; k < 3; ++k)
+            for (unsigned k = 0; k < want; ++k)
                 if (peak_m > best[k]) {
-                    for (unsigned j = 2; j > k; --j) { best[j] = best[j - 1]; at[j] = at[j - 1]; }
+                    for (unsigned j = want - 1; j > k; --j) { best[j] = best[j - 1]; at[j] = at[j - 1]; }
                     best[k] = peak_m; at[k] = peak_hz;
                     break;
                 }
@@ -129,14 +139,31 @@ void test_pitch() {
         previous = current;
         current = next;
     }
-    const double expected[3] = {220.0, 261.6256, 329.6276};
-    for (unsigned e = 0; e < 3; ++e) {
+    for (unsigned e = 0; e < want; ++e) {
         bool found = false;
-        for (unsigned k = 0; k < 3; ++k) found = found || std::fabs(1200 * std::log2(at[k] / expected[e])) <= 3;
+        for (unsigned k = 0; k < want; ++k) found = found || std::fabs(1200 * std::log2(at[k] / expected[e])) <= 3;
         if (!found) std::printf("  pitch: no peak within 3 cents of %.1f Hz (peaks %.2f %.2f %.2f)\n",
                                 expected[e], at[0], at[1], at[2]);
         check(found, "2 pitch");
     }
+}
+
+// The grown voicings: each has the root, 2..5 distinct tones inside the ratio table (-12..+35).
+void test_table() {
+    bool ok = true;
+    for (unsigned shape = 0; shape < 512; ++shape) {
+        const unsigned count = note_count[shape];
+        bool root = false;
+        ok = ok && count >= 2 && count <= 5;
+        for (unsigned n = 0; n < count && n < 5; ++n) {
+            const int semi = semis_flat[shape * 5 + n];
+            root = root || semi == 0;
+            ok = ok && semi >= -12 && semi <= 35;
+            for (unsigned m = 0; m < n; ++m) ok = ok && semis_flat[shape * 5 + m] != semi;
+        }
+        ok = ok && root;
+    }
+    check(ok, "voicing table: a voicing without its root, out of range or repeating a tone");
 }
 
 void test_bite() {
@@ -204,11 +231,11 @@ void test_living() {
 
 int main() {
     test_ratios();
+    test_table();
     test_bounded();
     test_pitch();
     test_bite();
     test_living();
-    (void)chords;
     if (!failures) std::puts("PASS reaction sound tests");
     return failures ? 1 : 0;
 }

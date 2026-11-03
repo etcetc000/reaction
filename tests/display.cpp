@@ -61,8 +61,8 @@ Run run(const double (&controls)[8], bool stabs, double seconds, double measure)
 }
 
 int main() {
-    const double defaults[8] = {1.5 / 8, .6, .35, .2, .5 / 4, .32, .3, .25};
-    const double heaviest[8] = {3.5 / 8, 1, 1, 1, 2.5 / 4, 1, 1, 1};  // 4ths, spread, finest scale
+    const double defaults[8] = {8.5 / 64, .6, .35, .2, 2.5 / 8, .32, .3, .25};
+    const double heaviest[8] = {28.5 / 64, 1, 1, 1, 6.5 / 8, 1, 1, 1};  // octave field's wide circle, finest scale
     const Run a = run(defaults, true, 8, 6), b = run(heaviest, true, 8, 6), c = run(defaults, false, 4, 3);
     std::printf("  screen: defaults avg %.1f peak %u, heaviest avg %.1f peak %u nodes a frame; at rest %u, %u changes\n",
                 a.average, a.peak, b.average, b.peak, a.rest_changes, c.rest_changes);

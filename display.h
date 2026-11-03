@@ -15,7 +15,7 @@ struct DisplayState {
     opxy::draw::PageHeader header;
     opxy::draw::NoteTracker notes;
     opxy::u32 serial;               // last note-start serial seen
-    opxy::u32 shape;                // chord * 4 + voicing + 1; 0 before the first frame
+    opxy::u32 shape;                // seed * 8 + field + 1; 0 before the first frame
     opxy::u32 nx, ny, zq;           // simulation size; zq = scale in quarters, 4..8
     opxy::u32 side;                 // which buffer holds the field
     opxy::u32 cursor_i, cursor_j;   // where the redraw scan starts: column and row

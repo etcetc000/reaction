@@ -19,9 +19,8 @@ const i32 left_q10 = 9830, top_q10 = 50381;  // 9 rows centred in y 38..214
 // (x1.44: 3.8 .. 16.7 px across) over the authored r = 4.5, onto the 11 stock greys.
 const i32 level_scale[16] = {unit, 433, 537, 642, 747, 852, 957, 1062, 1167, 1271, 1376, 1481, 1586, 1691, 1796, 1901};
 const u32 level_shade[16] = {0, 3, 3, 4, 5, 5, 5, 6, 7, 7, 7, 8, 9, 9, 9, 10};
-const char* const chord_names[8] = {"m7", "m9", "m11", "4ths", "maj9", "organ", "min", "5th"};
-const char* const voicing_names[4] = {"close", "drop2", "spread", "bass5"};
-const char* const titles[8] = {"chord", "bite", "drift", "organ", "voicing", "tone", "age", "breath"};
+const char* const field_names[8] = {"clstr", "min3", "maj3", "4ths", "5ths", "6ths", "oct", "spars"};
+const char* const titles[8] = {"seed", "bite", "drift", "organ", "field", "tone", "age", "breath"};
 // Age's posterising, as the concept: 16 - 13·age levels (3..16), each row a level 0..15's nearest.
 const opxy::u8 posterise[14][16] = {
     {0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8, 15, 15, 15, 15}, {0, 0, 0, 5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 15, 15, 15},
@@ -114,8 +113,9 @@ inline void grow(DisplayState& s, i32 F, i32 k) {
 }
 
 // Where a chord note seeds, Q8 dots: on a circle around the field's centre, stretched to its width.
-inline void place_note(const DisplayState& s, i32 semi, u32 voicing, i32 scale_q10, i32& x, i32& y) {
-    const i32 radius = (voicing == 0 ? 533 : voicing == 2 ? 889 : 667) + (voicing == 2 && semi > 12 ? 267 : 0);
+// Field's spacing sets the circle (clusters tight, octaves wide); notes past the octave ring outside.
+inline void place_note(const DisplayState& s, i32 semi, u32 field, i32 scale_q10, i32& x, i32& y) {
+    const i32 radius = 533 + static_cast<i32>(field) * 48 + (semi > 12 ? 200 : 0);
     i32 tenths = static_cast<i32>(interval(semi)) * 300 + 2700;  // the root at the top
     if (tenths >= 3600) tenths -= 3600;
     const i32 cosine_at = tenths + 900 >= 3600 ? tenths - 2700 : tenths + 900;
@@ -124,17 +124,17 @@ inline void place_note(const DisplayState& s, i32 semi, u32 voicing, i32 scale_q
     y = 1152 + ((opxy::draw::sine(tenths) * r * 7) >> 13) + s.wander_y;
 }
 
-// The chord's seeds: a strike, or the rest shape when the chord or voicing changes.
+// The chord's seeds: a strike, or the rest shape when the seed or field changes.
 inline void strike(DisplayState& s, const opxy::draw::Input& in, i32 strength) {
-    const u32 shape = choice(in.slots[0], 8) * 4 + choice(in.slots[4], 4);
+    const u32 shape = choice(in.slots[0], 64) * 8 + choice(in.slots[4], 8);
     const opxy::i16* semis = semis_flat + shape * 5;
     const i32 organ = amount15(in.slots[3]), breath = amount15(in.slots[7]);
     for (u32 n = 0; n < note_count[shape]; ++n) {
         i32 x, y;
-        place_note(s, semis[n], shape & 3, unit, x, y);
-        seed(s, x, y, semis[n] < 0 ? 384 : 256, strength);  // bass5's sub seeds the centre, larger
+        place_note(s, semis[n], shape & 7, unit, x, y);
+        seed(s, x, y, semis[n] < 0 ? 384 : 256, strength);  // a note below the root seeds larger
         if (organ > 1638) {
-            place_note(s, semis[n], shape & 3, unit / 2, x, y);
+            place_note(s, semis[n], shape & 7, unit / 2, x, y);
             seed(s, x, y, 154, (organ * 4) / 5);
         }
     }
@@ -186,8 +186,14 @@ inline u32 target(const DisplayState& s, u32 i, u32 j, i32 flash, u32 levels) {
 
 inline void caption(char* out, u32 slot, i32 value) {
     using opxy::draw::copy;
-    if (slot == 0) { copy(out, opxy::draw::header_capacity, chord_names[choice(value, 8)]); return; }
-    if (slot == 4) { copy(out, opxy::draw::header_capacity, voicing_names[choice(value, 4)]); return; }
+    if (slot == 0) {  // seed 1..64
+        const u32 n = choice(value, 64) + 1, tens = (n * 205) >> 11;  // n / 10 for n < 1029
+        out[0] = static_cast<char>(tens ? '0' + tens : '0' + n);
+        out[1] = tens ? static_cast<char>('0' + n - tens * 10) : 0;
+        out[2] = 0;
+        return;
+    }
+    if (slot == 4) { copy(out, opxy::draw::header_capacity, field_names[choice(value, 8)]); return; }
     if (slot == 5) {  // 200 Hz x 40^tone: 2^(5.32 tone) by octave and a linear mantissa
         const i32 oct_q12 = (amount15(value) * 21800) >> 15;
         const i32 f = oct_q12 & 4095;  // 2^f ~ 1 + f(0.6602 + 0.3398 f), within 0.3%
@@ -222,7 +228,7 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
 
     const i32 elapsed = opxy::draw::clamp(in.elapsed, 0, 102);
     const u32 zq = 6 + ((static_cast<u32>(amount15(in.slots[5])) * 6 + 16384) >> 15);
-    const u32 shape = choice(in.slots[0], 8) * 4 + choice(in.slots[4], 4) + 1;
+    const u32 shape = choice(in.slots[0], 64) * 8 + choice(in.slots[4], 8) + 1;
     bool redraw_all = false;
     if (!s.shape) {  // first frame after reset: the rest shape, every dot placed
         if (!s.lfsr) s.lfsr = 0xace1u;
@@ -234,7 +240,7 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
         redraw_all = true;
     }
     if (zq != s.zq) resize(s, zq);
-    if (shape != s.shape) {  // a new chord or voicing: clear and show its seeds
+    if (shape != s.shape) {  // a new seed or field: clear and show its seeds
         for (u32 c = 0; c < s.nx * s.ny; ++c) { s.u[s.side][c] = 32767; s.v[s.side][c] = 0; }
         s.shape = shape;
         strike(s, in, 22937);
@@ -268,7 +274,7 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
                 const u32 c = interval(semis[n]) * 4;
                 const i32 level = 32768 - ((breath * (32768 - ((s.ring_u[c] + s.ring_u[c + 1] + s.ring_u[c + 2] + s.ring_u[c + 3]) >> 2))) >> 15);
                 i32 x, y;
-                place_note(s, semis[n], (shape - 1) & 3, unit, x, y);
+                place_note(s, semis[n], (shape - 1) & 7, unit, x, y);
                 if (level < 16384) seed(s, x, y, 384, (level - 16384) >> 3);
             }
         // Growing: k .062. Dissolving: k ramps .062 -> .074 over 2.5 s (a fixed rate either holds or

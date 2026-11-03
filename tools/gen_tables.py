@@ -25,30 +25,14 @@ arr("opxy::i16", "sine", [round(math.sin(2 * math.pi * i / 4096) * 0.84 * 32767)
 # Interval ratios, unsigned Q28, index semitones + 12 (-12..+35).
 arr("opxy::u32", "ratio_q28", [round(2 ** (s / 12) * 2 ** 28) for s in range(-12, 36)], 6)
 
-# Chords and voicings (SPEC section 3).
-CHORDS = [[0, 3, 7, 10], [0, 3, 7, 10, 14], [0, 3, 7, 10, 17], [0, 5, 10, 15, 20],
-          [0, 4, 7, 11, 14], [0, 7, 12, 16, 19], [0, 3, 7], [0, 7, 12]]
-
-
-def voice(chord, v):
-    n = list(chord)
-    if v == 1:  # drop2: second-highest note down an octave
-        n[-2] -= 12
-    elif v == 2:  # spread: even index >= 2 up an octave
-        n = [s + 12 if i >= 2 and i % 2 == 0 else s for i, s in enumerate(n)]
-    elif v == 3:  # bass5: root an octave down, keep the lowest five
-        n = sorted([n[0] - 12] + n)[:5]
-    assert len(n) <= 5 and all(-12 <= s <= 35 for s in n)
-    return n
-
-
+# Voicings grown by reaction-diffusion (tools/rd_voicings.py): seed * 8 + field.
+from rd_voicings import table
 semis, counts = [], []
-for c in CHORDS:
-    for v in range(4):
-        n = voice(c, v)
+for row in table():
+    for n in row:
         counts.append(len(n))
         semis.extend(n + [0] * (5 - len(n)))
-emit("// semis[chord][voicing][note], count[chord][voicing]")
+emit("// semis[seed][field][note], count[seed][field]")
 arr("opxy::i16", "semis_flat", semis, 20)
 arr("opxy::u8", "note_count", counts, 16)
 arr("opxy::i32", "reciprocal_q15", [0] + [min(32767, round(32768 / n)) for n in range(1, 6)])

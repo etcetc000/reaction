@@ -151,7 +151,7 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     }
     v.primed = 1;
 
-    const u32 shape = enum_index(parameters[0], 8) * 4 + enum_index(parameters[4], 4);
+    const u32 shape = enum_index(parameters[0], 64) * 8 + enum_index(parameters[4], 8);  // seed * 8 + field
     const u32 count = note_count[shape];
     const i16* semis = semis_flat + shape * max_notes;
 
