@@ -10,5 +10,6 @@
       "sustain": 9800,
       "release": 9267
     }
-  }
+  },
+  "presets": "presets"
 }
