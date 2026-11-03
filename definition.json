@@ -109,7 +109,7 @@
     }
   ],
   "presets": {
-    "Echo Lake": {
+    "Reaction": {
       "chord": 0.1875,
       "bite": 0.6,
       "drift": 0.35,
