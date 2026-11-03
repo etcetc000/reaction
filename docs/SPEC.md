@@ -135,26 +135,33 @@ Update `voiceBytes` to `sizeof(Voice)` (the SDK checks it), `voiceAlignment` 4, 
 aligned saws), `benv = 1`, `breath`, `hold_count`, filter state. `initialize()` calls `start()`.
 `destroy()` does nothing.
 
-## 9. Display (milestone 3)
+## 9. Display
 
-Target artwork: `../design/panel.target.svg.fragment` (generate with
-`python design/make_panel.py reaction/panel.svg.fragment`). Copy it over `panel.svg.fragment` and set
-`resources.display` to paths 2, points 64, nodes 32, texts 17, palette 16 and
-`using Frame = opxy::draw::Frame<2, 64, 32, 17, 16>;`. Size `stateBytes` to `DisplayState`.
+Designed with operator-design (`Code/operator-design/screens/reaction/`): subject pass 01 picked v5
+(P15 cell field, halftone), frames pass 02 picked v3, with every diagram removed at the owner's call.
+The halftone alone carries the machine.
 
-| Binding | Element | Behaviour |
-|---|---|---|
-| nodes 2–9, texts 0–15 | SDK page header | `page_header(state.header, input, frame, titles, values, 2, pages)` with pages `{{0,1,2,3},{4,5,6,7}}` |
-| node 0 | waveform ribbon, 64 pts | top 32 points: sum of the current chord's saws over two root cycles, smoothed more as Bite falls; bottom 32: same at 0.55 × and offset. New `key` whenever the points change |
-| node 1 | bite envelope ribbon | top: `min(t/0.04,1)·(0.25+0.75·e^(−t/τ))·bite`; bottom: flat baseline |
-| nodes 10–21 | 12 echo rings | on each note start (`NoteTracker`, `note_on_serial`) a brightness wave travels outward ≈ 60 ms per ring (palette 15 → 3); while held, a slow fade; idle shimmer amplitude ∝ drift. `reduced_motion`: no travelling wave, a single shade step |
-| nodes 22–26 | chord-tone dots | pitch-class clock, radius 34 around (118, 136): angle = semitone × 30° − 90°; root palette 15, others 12; unused dots `hide` |
-| nodes 27–30 | Age staircase | bar *j* lit (palette 12) when age > j/4, else palette 5 |
-| node 31 | Drift needle | `sweep(drift, 300)`; jitters ±2° while notes are held |
-| text 16 | chord name | "m9", "4ths" … centred in the rings |
-
-Header captions in real units: chord and voicing names, percentages for bite/drift/organ/age/breath,
-tone as `650hz` / `1.2k`. All artwork stays below y = 38.
+- **One halftone:** 36 × 13 filled-circle dots on a 13.3 px grid under the SDK two-page header (nodes
+  0–7, texts 0–15). Dots are nodes 8–475; panel from `tools/make_panel.py` (stays under 64 KiB).
+  Dot level 0–5 sets scale (radius 1.5–6 px) and one of the stock greys; level 0 hides the dot.
+- **The field:** Gray-Scott in Q15, F .035 / k .062 / Du .2 / Dv .1, at 36z × 13z cells,
+  z = 1–2 in quarter steps from Tone (coarse blobs dark, fine grain bright). A Tone change resamples
+  by nearest cell, because bilinear blurs the spots away.
+- **Controls in the field:**
+  - Chord and Voicing: where each stab seeds, a circle of spots by interval, stretched to the
+    width. A change re-seeds, so it reads even at rest.
+  - Bite: seed strength and a 110 ms brightness flash.
+  - Drift: the seeds wander.
+  - Organ: an inner ring of smaller seeds.
+  - Breath: speckle on each strike, plus the living chord. While held, a tone whose ring level
+    falls under half has its patch eaten back. The screen runs the same ring model as the voice,
+    with its own random draws.
+  - Age: grey steps 5 → 2, and past 50 the dots hold in 2 × 2 blocks.
+- **Budget:** the field grows only while notes are held and for 1.5 s after, at about 240 steps a
+  second, then freezes. At most 16 dots redraw a frame, scanned round-robin, so the halftone
+  "develops". At rest nothing changes. `tests/display.cpp` checks valid frames, still at rest, and
+  ≤ 16 a frame at default and heaviest settings.
+- **Rest frame:** the chord's seed spots, its shape before it grows.
 
 ## 10. Sound tests (`tests/sound.cpp`)
 

@@ -1,14 +1,14 @@
 <g id="reaction_panel">
 <!-- SDK two-page header: keep this block before machine artwork below y=38. -->
-<path d="M0,0 L480,0 L480,38 L0,38 Z" fill="#000000"/>
-<path id="reaction_node_2" transform="matrix(1 0 0 1 0 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#000000" stroke="#000000" stroke-width="0.5"/>
-<path id="reaction_node_3" transform="matrix(1 0 0 1 60 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#323232" stroke="#323232" stroke-width="0.5"/>
-<path id="reaction_node_4" transform="matrix(1 0 0 1 120 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#4B4B4B" stroke="#4B4B4B" stroke-width="0.5"/>
-<path id="reaction_node_5" transform="matrix(1 0 0 1 180 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#646464" stroke="#646464" stroke-width="0.5"/>
-<path id="reaction_node_6" transform="matrix(1 0 0 1 240 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#7D7D7D" stroke="#7D7D7D" stroke-width="0.5"/>
-<path id="reaction_node_7" transform="matrix(1 0 0 1 300 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#969696" stroke="#969696" stroke-width="0.5"/>
-<path id="reaction_node_8" transform="matrix(1 0 0 1 360 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#AFAFAF" stroke="#AFAFAF" stroke-width="0.5"/>
-<path id="reaction_node_9" transform="matrix(1 0 0 1 420 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#CDCDCD" stroke="#CDCDCD" stroke-width="0.5"/>
+<path d="M0,0 L480,0 L480,38 L0,38 Z" fill="#000000" stroke="#000000" stroke-width="0.5"/>
+<path id="reaction_node_0" transform="matrix(1 0 0 1 0 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#000000" stroke="#000000" stroke-width="0.5"/>
+<path id="reaction_node_1" transform="matrix(1 0 0 1 60 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#323232" stroke="#323232" stroke-width="0.5"/>
+<path id="reaction_node_2" transform="matrix(1 0 0 1 120 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#4B4B4B" stroke="#4B4B4B" stroke-width="0.5"/>
+<path id="reaction_node_3" transform="matrix(1 0 0 1 180 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#646464" stroke="#646464" stroke-width="0.5"/>
+<path id="reaction_node_4" transform="matrix(1 0 0 1 240 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#7D7D7D" stroke="#7D7D7D" stroke-width="0.5"/>
+<path id="reaction_node_5" transform="matrix(1 0 0 1 300 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#969696" stroke="#969696" stroke-width="0.5"/>
+<path id="reaction_node_6" transform="matrix(1 0 0 1 360 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#AFAFAF" stroke="#AFAFAF" stroke-width="0.5"/>
+<path id="reaction_node_7" transform="matrix(1 0 0 1 420 0)" d="M0,0 L60,0 L60,20 L0,20 Z" fill="#CDCDCD" stroke="#CDCDCD" stroke-width="0.5"/>
 <text id="reaction_text_0" transform="matrix(1 0 0 1 5 10)" fill="#CBCBCB" font-family="UniversNextPro-Light" font-size="10px">-</text>
 <text id="reaction_text_1" transform="matrix(1 0 0 1 125 10)" fill="#CBCBCB" font-family="UniversNextPro-Light" font-size="10px">-</text>
 <text id="reaction_text_2" transform="matrix(1 0 0 1 245 10)" fill="#000000" font-family="UniversNextPro-Light" font-size="10px">-</text>
@@ -25,23 +25,484 @@
 <text id="reaction_text_13" transform="matrix(1 0 0 1 185 33)" fill="#707070" font-family="UniversNextPro-Light" font-size="13px">-</text>
 <text id="reaction_text_14" transform="matrix(1 0 0 1 305 33)" fill="#707070" font-family="UniversNextPro-Light" font-size="13px">-</text>
 <text id="reaction_text_15" transform="matrix(1 0 0 1 425 33)" fill="#707070" font-family="UniversNextPro-Light" font-size="13px">-</text>
-
-  <path id="reaction_node_0" d="M-32 -32 L-28 -32 L-24 -32 L-20 -32 L-16 -32 L-12 -32 L-8 -32 L-4 -32 L0 -32 L4 -32 L8 -32 L12 -32 L16 -32 L20 -32 L24 -32 L28 -32 L32 -32 L32 -28 L32 -24 L32 -20 L32 -16 L32 -12 L32 -8 L32 -4 L32 0 L32 4 L32 8 L32 12 L32 16 L32 20 L32 24 L32 28 L32 32 L28 32 L24 32 L20 32 L16 32 L12 32 L8 32 L4 32 L0 32 L-4 32 L-8 32 L-12 32 L-16 32 L-20 32 L-24 32 L-28 32 L-32 32 L-32 28 L-32 24 L-32 20 L-32 16 L-32 12 L-32 8 L-32 4 L-32 0 L-32 -4 L-32 -8 L-32 -12 L-32 -16 L-32 -20 L-32 -24 L-32 -28 Z" fill="none" stroke="#ffffff" stroke-width="1"/>
-  <path id="reaction_node_1" d="M-32 -32 L-28 -32 L-24 -32 L-20 -32 L-16 -32 L-12 -32 L-8 -32 L-4 -32 L0 -32 L4 -32 L8 -32 L12 -32 L16 -32 L20 -32 L24 -32 L28 -32 L32 -32 L32 -28 L32 -24 L32 -20 L32 -16 L32 -12 L32 -8 L32 -4 L32 0 L32 4 L32 8 L32 12 L32 16 L32 20 L32 24 L32 28 L32 32 L28 32 L24 32 L20 32 L16 32 L12 32 L8 32 L4 32 L0 32 L-4 32 L-8 32 L-12 32 L-16 32 L-20 32 L-24 32 L-28 32 L-32 32 L-32 28 L-32 24 L-32 20 L-32 16 L-32 12 L-32 8 L-32 4 L-32 0 L-32 -4 L-32 -8 L-32 -12 L-32 -16 L-32 -20 L-32 -24 L-32 -28 Z" fill="none" stroke="#ffffff" stroke-width="1"/>
+<!-- halftone dots -->
+<circle id="reaction_node_8" r="3" transform="matrix(1 0 0 1 6.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_9" r="3" transform="matrix(1 0 0 1 20.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_10" r="3" transform="matrix(1 0 0 1 33.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_11" r="3" transform="matrix(1 0 0 1 46.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_12" r="3" transform="matrix(1 0 0 1 60.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_13" r="3" transform="matrix(1 0 0 1 73.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_14" r="3" transform="matrix(1 0 0 1 86.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_15" r="3" transform="matrix(1 0 0 1 100.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_16" r="3" transform="matrix(1 0 0 1 113.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_17" r="3" transform="matrix(1 0 0 1 126.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_18" r="3" transform="matrix(1 0 0 1 140.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_19" r="3" transform="matrix(1 0 0 1 153.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_20" r="3" transform="matrix(1 0 0 1 166.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_21" r="3" transform="matrix(1 0 0 1 180.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_22" r="3" transform="matrix(1 0 0 1 193.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_23" r="3" transform="matrix(1 0 0 1 206.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_24" r="3" transform="matrix(1 0 0 1 220.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_25" r="3" transform="matrix(1 0 0 1 233.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_26" r="3" transform="matrix(1 0 0 1 246.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_27" r="3" transform="matrix(1 0 0 1 260.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_28" r="3" transform="matrix(1 0 0 1 273.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_29" r="3" transform="matrix(1 0 0 1 286.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_30" r="3" transform="matrix(1 0 0 1 300.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_31" r="3" transform="matrix(1 0 0 1 313.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_32" r="3" transform="matrix(1 0 0 1 326.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_33" r="3" transform="matrix(1 0 0 1 340.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_34" r="3" transform="matrix(1 0 0 1 353.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_35" r="3" transform="matrix(1 0 0 1 366.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_36" r="3" transform="matrix(1 0 0 1 380.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_37" r="3" transform="matrix(1 0 0 1 393.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_38" r="3" transform="matrix(1 0 0 1 406.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_39" r="3" transform="matrix(1 0 0 1 420.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_40" r="3" transform="matrix(1 0 0 1 433.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_41" r="3" transform="matrix(1 0 0 1 446.7 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_42" r="3" transform="matrix(1 0 0 1 460.0 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_43" r="3" transform="matrix(1 0 0 1 473.3 46.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_44" r="3" transform="matrix(1 0 0 1 6.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_45" r="3" transform="matrix(1 0 0 1 20.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_46" r="3" transform="matrix(1 0 0 1 33.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_47" r="3" transform="matrix(1 0 0 1 46.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_48" r="3" transform="matrix(1 0 0 1 60.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_49" r="3" transform="matrix(1 0 0 1 73.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_50" r="3" transform="matrix(1 0 0 1 86.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_51" r="3" transform="matrix(1 0 0 1 100.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_52" r="3" transform="matrix(1 0 0 1 113.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_53" r="3" transform="matrix(1 0 0 1 126.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_54" r="3" transform="matrix(1 0 0 1 140.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_55" r="3" transform="matrix(1 0 0 1 153.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_56" r="3" transform="matrix(1 0 0 1 166.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_57" r="3" transform="matrix(1 0 0 1 180.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_58" r="3" transform="matrix(1 0 0 1 193.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_59" r="3" transform="matrix(1 0 0 1 206.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_60" r="3" transform="matrix(1 0 0 1 220.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_61" r="3" transform="matrix(1 0 0 1 233.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_62" r="3" transform="matrix(1 0 0 1 246.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_63" r="3" transform="matrix(1 0 0 1 260.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_64" r="3" transform="matrix(1 0 0 1 273.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_65" r="3" transform="matrix(1 0 0 1 286.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_66" r="3" transform="matrix(1 0 0 1 300.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_67" r="3" transform="matrix(1 0 0 1 313.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_68" r="3" transform="matrix(1 0 0 1 326.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_69" r="3" transform="matrix(1 0 0 1 340.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_70" r="3" transform="matrix(1 0 0 1 353.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_71" r="3" transform="matrix(1 0 0 1 366.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_72" r="3" transform="matrix(1 0 0 1 380.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_73" r="3" transform="matrix(1 0 0 1 393.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_74" r="3" transform="matrix(1 0 0 1 406.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_75" r="3" transform="matrix(1 0 0 1 420.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_76" r="3" transform="matrix(1 0 0 1 433.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_77" r="3" transform="matrix(1 0 0 1 446.7 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_78" r="3" transform="matrix(1 0 0 1 460.0 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_79" r="3" transform="matrix(1 0 0 1 473.3 59.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_80" r="3" transform="matrix(1 0 0 1 6.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_81" r="3" transform="matrix(1 0 0 1 20.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_82" r="3" transform="matrix(1 0 0 1 33.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_83" r="3" transform="matrix(1 0 0 1 46.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_84" r="3" transform="matrix(1 0 0 1 60.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_85" r="3" transform="matrix(1 0 0 1 73.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_86" r="3" transform="matrix(1 0 0 1 86.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_87" r="3" transform="matrix(1 0 0 1 100.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_88" r="3" transform="matrix(1 0 0 1 113.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_89" r="3" transform="matrix(1 0 0 1 126.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_90" r="3" transform="matrix(1 0 0 1 140.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_91" r="3" transform="matrix(1 0 0 1 153.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_92" r="3" transform="matrix(1 0 0 1 166.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_93" r="3" transform="matrix(1 0 0 1 180.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_94" r="3" transform="matrix(1 0 0 1 193.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_95" r="3" transform="matrix(1 0 0 1 206.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_96" r="3" transform="matrix(1 0 0 1 220.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_97" r="3" transform="matrix(1 0 0 1 233.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_98" r="3" transform="matrix(1 0 0 1 246.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_99" r="3" transform="matrix(1 0 0 1 260.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_100" r="3" transform="matrix(1 0 0 1 273.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_101" r="3" transform="matrix(1 0 0 1 286.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_102" r="3" transform="matrix(1 0 0 1 300.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_103" r="3" transform="matrix(1 0 0 1 313.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_104" r="3" transform="matrix(1 0 0 1 326.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_105" r="3" transform="matrix(1 0 0 1 340.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_106" r="3" transform="matrix(1 0 0 1 353.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_107" r="3" transform="matrix(1 0 0 1 366.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_108" r="3" transform="matrix(1 0 0 1 380.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_109" r="3" transform="matrix(1 0 0 1 393.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_110" r="3" transform="matrix(1 0 0 1 406.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_111" r="3" transform="matrix(1 0 0 1 420.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_112" r="3" transform="matrix(1 0 0 1 433.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_113" r="3" transform="matrix(1 0 0 1 446.7 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_114" r="3" transform="matrix(1 0 0 1 460.0 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_115" r="3" transform="matrix(1 0 0 1 473.3 72.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_116" r="3" transform="matrix(1 0 0 1 6.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_117" r="3" transform="matrix(1 0 0 1 20.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_118" r="3" transform="matrix(1 0 0 1 33.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_119" r="3" transform="matrix(1 0 0 1 46.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_120" r="3" transform="matrix(1 0 0 1 60.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_121" r="3" transform="matrix(1 0 0 1 73.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_122" r="3" transform="matrix(1 0 0 1 86.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_123" r="3" transform="matrix(1 0 0 1 100.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_124" r="3" transform="matrix(1 0 0 1 113.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_125" r="3" transform="matrix(1 0 0 1 126.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_126" r="3" transform="matrix(1 0 0 1 140.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_127" r="3" transform="matrix(1 0 0 1 153.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_128" r="3" transform="matrix(1 0 0 1 166.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_129" r="3" transform="matrix(1 0 0 1 180.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_130" r="3" transform="matrix(1 0 0 1 193.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_131" r="3" transform="matrix(1 0 0 1 206.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_132" r="3" transform="matrix(1 0 0 1 220.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_133" r="3" transform="matrix(1 0 0 1 233.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_134" r="3" transform="matrix(1 0 0 1 246.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_135" r="3" transform="matrix(1 0 0 1 260.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_136" r="3" transform="matrix(1 0 0 1 273.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_137" r="3" transform="matrix(1 0 0 1 286.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_138" r="3" transform="matrix(1 0 0 1 300.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_139" r="3" transform="matrix(1 0 0 1 313.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_140" r="3" transform="matrix(1 0 0 1 326.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_141" r="3" transform="matrix(1 0 0 1 340.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_142" r="3" transform="matrix(1 0 0 1 353.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_143" r="3" transform="matrix(1 0 0 1 366.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_144" r="3" transform="matrix(1 0 0 1 380.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_145" r="3" transform="matrix(1 0 0 1 393.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_146" r="3" transform="matrix(1 0 0 1 406.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_147" r="3" transform="matrix(1 0 0 1 420.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_148" r="3" transform="matrix(1 0 0 1 433.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_149" r="3" transform="matrix(1 0 0 1 446.7 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_150" r="3" transform="matrix(1 0 0 1 460.0 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_151" r="3" transform="matrix(1 0 0 1 473.3 86.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_152" r="3" transform="matrix(1 0 0 1 6.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_153" r="3" transform="matrix(1 0 0 1 20.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_154" r="3" transform="matrix(1 0 0 1 33.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_155" r="3" transform="matrix(1 0 0 1 46.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_156" r="3" transform="matrix(1 0 0 1 60.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_157" r="3" transform="matrix(1 0 0 1 73.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_158" r="3" transform="matrix(1 0 0 1 86.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_159" r="3" transform="matrix(1 0 0 1 100.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_160" r="3" transform="matrix(1 0 0 1 113.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_161" r="3" transform="matrix(1 0 0 1 126.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_162" r="3" transform="matrix(1 0 0 1 140.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_163" r="3" transform="matrix(1 0 0 1 153.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_164" r="3" transform="matrix(1 0 0 1 166.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_165" r="3" transform="matrix(1 0 0 1 180.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_166" r="3" transform="matrix(1 0 0 1 193.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_167" r="3" transform="matrix(1 0 0 1 206.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_168" r="3" transform="matrix(1 0 0 1 220.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_169" r="3" transform="matrix(1 0 0 1 233.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_170" r="3" transform="matrix(1 0 0 1 246.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_171" r="3" transform="matrix(1 0 0 1 260.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_172" r="3" transform="matrix(1 0 0 1 273.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_173" r="3" transform="matrix(1 0 0 1 286.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_174" r="3" transform="matrix(1 0 0 1 300.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_175" r="3" transform="matrix(1 0 0 1 313.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_176" r="3" transform="matrix(1 0 0 1 326.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_177" r="3" transform="matrix(1 0 0 1 340.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_178" r="3" transform="matrix(1 0 0 1 353.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_179" r="3" transform="matrix(1 0 0 1 366.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_180" r="3" transform="matrix(1 0 0 1 380.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_181" r="3" transform="matrix(1 0 0 1 393.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_182" r="3" transform="matrix(1 0 0 1 406.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_183" r="3" transform="matrix(1 0 0 1 420.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_184" r="3" transform="matrix(1 0 0 1 433.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_185" r="3" transform="matrix(1 0 0 1 446.7 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_186" r="3" transform="matrix(1 0 0 1 460.0 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_187" r="3" transform="matrix(1 0 0 1 473.3 99.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_188" r="3" transform="matrix(1 0 0 1 6.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_189" r="3" transform="matrix(1 0 0 1 20.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_190" r="3" transform="matrix(1 0 0 1 33.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_191" r="3" transform="matrix(1 0 0 1 46.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_192" r="3" transform="matrix(1 0 0 1 60.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_193" r="3" transform="matrix(1 0 0 1 73.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_194" r="3" transform="matrix(1 0 0 1 86.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_195" r="3" transform="matrix(1 0 0 1 100.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_196" r="3" transform="matrix(1 0 0 1 113.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_197" r="3" transform="matrix(1 0 0 1 126.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_198" r="3" transform="matrix(1 0 0 1 140.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_199" r="3" transform="matrix(1 0 0 1 153.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_200" r="3" transform="matrix(1 0 0 1 166.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_201" r="3" transform="matrix(1 0 0 1 180.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_202" r="3" transform="matrix(1 0 0 1 193.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_203" r="3" transform="matrix(1 0 0 1 206.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_204" r="3" transform="matrix(1 0 0 1 220.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_205" r="3" transform="matrix(1 0 0 1 233.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_206" r="3" transform="matrix(1 0 0 1 246.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_207" r="3" transform="matrix(1 0 0 1 260.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_208" r="3" transform="matrix(1 0 0 1 273.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_209" r="3" transform="matrix(1 0 0 1 286.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_210" r="3" transform="matrix(1 0 0 1 300.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_211" r="3" transform="matrix(1 0 0 1 313.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_212" r="3" transform="matrix(1 0 0 1 326.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_213" r="3" transform="matrix(1 0 0 1 340.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_214" r="3" transform="matrix(1 0 0 1 353.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_215" r="3" transform="matrix(1 0 0 1 366.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_216" r="3" transform="matrix(1 0 0 1 380.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_217" r="3" transform="matrix(1 0 0 1 393.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_218" r="3" transform="matrix(1 0 0 1 406.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_219" r="3" transform="matrix(1 0 0 1 420.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_220" r="3" transform="matrix(1 0 0 1 433.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_221" r="3" transform="matrix(1 0 0 1 446.7 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_222" r="3" transform="matrix(1 0 0 1 460.0 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_223" r="3" transform="matrix(1 0 0 1 473.3 112.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_224" r="3" transform="matrix(1 0 0 1 6.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_225" r="3" transform="matrix(1 0 0 1 20.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_226" r="3" transform="matrix(1 0 0 1 33.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_227" r="3" transform="matrix(1 0 0 1 46.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_228" r="3" transform="matrix(1 0 0 1 60.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_229" r="3" transform="matrix(1 0 0 1 73.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_230" r="3" transform="matrix(1 0 0 1 86.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_231" r="3" transform="matrix(1 0 0 1 100.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_232" r="3" transform="matrix(1 0 0 1 113.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_233" r="3" transform="matrix(1 0 0 1 126.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_234" r="3" transform="matrix(1 0 0 1 140.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_235" r="3" transform="matrix(1 0 0 1 153.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_236" r="3" transform="matrix(1 0 0 1 166.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_237" r="3" transform="matrix(1 0 0 1 180.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_238" r="3" transform="matrix(1 0 0 1 193.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_239" r="3" transform="matrix(1 0 0 1 206.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_240" r="3" transform="matrix(1 0 0 1 220.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_241" r="3" transform="matrix(1 0 0 1 233.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_242" r="3" transform="matrix(1 0 0 1 246.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_243" r="3" transform="matrix(1 0 0 1 260.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_244" r="3" transform="matrix(1 0 0 1 273.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_245" r="3" transform="matrix(1 0 0 1 286.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_246" r="3" transform="matrix(1 0 0 1 300.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_247" r="3" transform="matrix(1 0 0 1 313.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_248" r="3" transform="matrix(1 0 0 1 326.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_249" r="3" transform="matrix(1 0 0 1 340.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_250" r="3" transform="matrix(1 0 0 1 353.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_251" r="3" transform="matrix(1 0 0 1 366.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_252" r="3" transform="matrix(1 0 0 1 380.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_253" r="3" transform="matrix(1 0 0 1 393.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_254" r="3" transform="matrix(1 0 0 1 406.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_255" r="3" transform="matrix(1 0 0 1 420.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_256" r="3" transform="matrix(1 0 0 1 433.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_257" r="3" transform="matrix(1 0 0 1 446.7 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_258" r="3" transform="matrix(1 0 0 1 460.0 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_259" r="3" transform="matrix(1 0 0 1 473.3 126.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_260" r="3" transform="matrix(1 0 0 1 6.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_261" r="3" transform="matrix(1 0 0 1 20.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_262" r="3" transform="matrix(1 0 0 1 33.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_263" r="3" transform="matrix(1 0 0 1 46.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_264" r="3" transform="matrix(1 0 0 1 60.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_265" r="3" transform="matrix(1 0 0 1 73.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_266" r="3" transform="matrix(1 0 0 1 86.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_267" r="3" transform="matrix(1 0 0 1 100.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_268" r="3" transform="matrix(1 0 0 1 113.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_269" r="3" transform="matrix(1 0 0 1 126.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_270" r="3" transform="matrix(1 0 0 1 140.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_271" r="3" transform="matrix(1 0 0 1 153.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_272" r="3" transform="matrix(1 0 0 1 166.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_273" r="3" transform="matrix(1 0 0 1 180.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_274" r="3" transform="matrix(1 0 0 1 193.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_275" r="3" transform="matrix(1 0 0 1 206.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_276" r="3" transform="matrix(1 0 0 1 220.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_277" r="3" transform="matrix(1 0 0 1 233.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_278" r="3" transform="matrix(1 0 0 1 246.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_279" r="3" transform="matrix(1 0 0 1 260.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_280" r="3" transform="matrix(1 0 0 1 273.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_281" r="3" transform="matrix(1 0 0 1 286.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_282" r="3" transform="matrix(1 0 0 1 300.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_283" r="3" transform="matrix(1 0 0 1 313.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_284" r="3" transform="matrix(1 0 0 1 326.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_285" r="3" transform="matrix(1 0 0 1 340.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_286" r="3" transform="matrix(1 0 0 1 353.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_287" r="3" transform="matrix(1 0 0 1 366.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_288" r="3" transform="matrix(1 0 0 1 380.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_289" r="3" transform="matrix(1 0 0 1 393.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_290" r="3" transform="matrix(1 0 0 1 406.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_291" r="3" transform="matrix(1 0 0 1 420.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_292" r="3" transform="matrix(1 0 0 1 433.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_293" r="3" transform="matrix(1 0 0 1 446.7 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_294" r="3" transform="matrix(1 0 0 1 460.0 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_295" r="3" transform="matrix(1 0 0 1 473.3 139.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_296" r="3" transform="matrix(1 0 0 1 6.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_297" r="3" transform="matrix(1 0 0 1 20.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_298" r="3" transform="matrix(1 0 0 1 33.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_299" r="3" transform="matrix(1 0 0 1 46.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_300" r="3" transform="matrix(1 0 0 1 60.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_301" r="3" transform="matrix(1 0 0 1 73.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_302" r="3" transform="matrix(1 0 0 1 86.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_303" r="3" transform="matrix(1 0 0 1 100.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_304" r="3" transform="matrix(1 0 0 1 113.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_305" r="3" transform="matrix(1 0 0 1 126.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_306" r="3" transform="matrix(1 0 0 1 140.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_307" r="3" transform="matrix(1 0 0 1 153.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_308" r="3" transform="matrix(1 0 0 1 166.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_309" r="3" transform="matrix(1 0 0 1 180.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_310" r="3" transform="matrix(1 0 0 1 193.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_311" r="3" transform="matrix(1 0 0 1 206.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_312" r="3" transform="matrix(1 0 0 1 220.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_313" r="3" transform="matrix(1 0 0 1 233.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_314" r="3" transform="matrix(1 0 0 1 246.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_315" r="3" transform="matrix(1 0 0 1 260.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_316" r="3" transform="matrix(1 0 0 1 273.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_317" r="3" transform="matrix(1 0 0 1 286.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_318" r="3" transform="matrix(1 0 0 1 300.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_319" r="3" transform="matrix(1 0 0 1 313.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_320" r="3" transform="matrix(1 0 0 1 326.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_321" r="3" transform="matrix(1 0 0 1 340.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_322" r="3" transform="matrix(1 0 0 1 353.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_323" r="3" transform="matrix(1 0 0 1 366.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_324" r="3" transform="matrix(1 0 0 1 380.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_325" r="3" transform="matrix(1 0 0 1 393.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_326" r="3" transform="matrix(1 0 0 1 406.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_327" r="3" transform="matrix(1 0 0 1 420.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_328" r="3" transform="matrix(1 0 0 1 433.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_329" r="3" transform="matrix(1 0 0 1 446.7 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_330" r="3" transform="matrix(1 0 0 1 460.0 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_331" r="3" transform="matrix(1 0 0 1 473.3 152.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_332" r="3" transform="matrix(1 0 0 1 6.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_333" r="3" transform="matrix(1 0 0 1 20.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_334" r="3" transform="matrix(1 0 0 1 33.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_335" r="3" transform="matrix(1 0 0 1 46.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_336" r="3" transform="matrix(1 0 0 1 60.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_337" r="3" transform="matrix(1 0 0 1 73.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_338" r="3" transform="matrix(1 0 0 1 86.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_339" r="3" transform="matrix(1 0 0 1 100.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_340" r="3" transform="matrix(1 0 0 1 113.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_341" r="3" transform="matrix(1 0 0 1 126.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_342" r="3" transform="matrix(1 0 0 1 140.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_343" r="3" transform="matrix(1 0 0 1 153.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_344" r="3" transform="matrix(1 0 0 1 166.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_345" r="3" transform="matrix(1 0 0 1 180.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_346" r="3" transform="matrix(1 0 0 1 193.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_347" r="3" transform="matrix(1 0 0 1 206.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_348" r="3" transform="matrix(1 0 0 1 220.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_349" r="3" transform="matrix(1 0 0 1 233.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_350" r="3" transform="matrix(1 0 0 1 246.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_351" r="3" transform="matrix(1 0 0 1 260.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_352" r="3" transform="matrix(1 0 0 1 273.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_353" r="3" transform="matrix(1 0 0 1 286.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_354" r="3" transform="matrix(1 0 0 1 300.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_355" r="3" transform="matrix(1 0 0 1 313.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_356" r="3" transform="matrix(1 0 0 1 326.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_357" r="3" transform="matrix(1 0 0 1 340.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_358" r="3" transform="matrix(1 0 0 1 353.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_359" r="3" transform="matrix(1 0 0 1 366.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_360" r="3" transform="matrix(1 0 0 1 380.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_361" r="3" transform="matrix(1 0 0 1 393.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_362" r="3" transform="matrix(1 0 0 1 406.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_363" r="3" transform="matrix(1 0 0 1 420.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_364" r="3" transform="matrix(1 0 0 1 433.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_365" r="3" transform="matrix(1 0 0 1 446.7 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_366" r="3" transform="matrix(1 0 0 1 460.0 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_367" r="3" transform="matrix(1 0 0 1 473.3 166.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_368" r="3" transform="matrix(1 0 0 1 6.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_369" r="3" transform="matrix(1 0 0 1 20.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_370" r="3" transform="matrix(1 0 0 1 33.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_371" r="3" transform="matrix(1 0 0 1 46.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_372" r="3" transform="matrix(1 0 0 1 60.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_373" r="3" transform="matrix(1 0 0 1 73.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_374" r="3" transform="matrix(1 0 0 1 86.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_375" r="3" transform="matrix(1 0 0 1 100.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_376" r="3" transform="matrix(1 0 0 1 113.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_377" r="3" transform="matrix(1 0 0 1 126.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_378" r="3" transform="matrix(1 0 0 1 140.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_379" r="3" transform="matrix(1 0 0 1 153.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_380" r="3" transform="matrix(1 0 0 1 166.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_381" r="3" transform="matrix(1 0 0 1 180.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_382" r="3" transform="matrix(1 0 0 1 193.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_383" r="3" transform="matrix(1 0 0 1 206.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_384" r="3" transform="matrix(1 0 0 1 220.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_385" r="3" transform="matrix(1 0 0 1 233.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_386" r="3" transform="matrix(1 0 0 1 246.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_387" r="3" transform="matrix(1 0 0 1 260.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_388" r="3" transform="matrix(1 0 0 1 273.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_389" r="3" transform="matrix(1 0 0 1 286.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_390" r="3" transform="matrix(1 0 0 1 300.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_391" r="3" transform="matrix(1 0 0 1 313.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_392" r="3" transform="matrix(1 0 0 1 326.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_393" r="3" transform="matrix(1 0 0 1 340.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_394" r="3" transform="matrix(1 0 0 1 353.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_395" r="3" transform="matrix(1 0 0 1 366.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_396" r="3" transform="matrix(1 0 0 1 380.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_397" r="3" transform="matrix(1 0 0 1 393.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_398" r="3" transform="matrix(1 0 0 1 406.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_399" r="3" transform="matrix(1 0 0 1 420.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_400" r="3" transform="matrix(1 0 0 1 433.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_401" r="3" transform="matrix(1 0 0 1 446.7 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_402" r="3" transform="matrix(1 0 0 1 460.0 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_403" r="3" transform="matrix(1 0 0 1 473.3 179.3)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_404" r="3" transform="matrix(1 0 0 1 6.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_405" r="3" transform="matrix(1 0 0 1 20.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_406" r="3" transform="matrix(1 0 0 1 33.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_407" r="3" transform="matrix(1 0 0 1 46.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_408" r="3" transform="matrix(1 0 0 1 60.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_409" r="3" transform="matrix(1 0 0 1 73.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_410" r="3" transform="matrix(1 0 0 1 86.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_411" r="3" transform="matrix(1 0 0 1 100.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_412" r="3" transform="matrix(1 0 0 1 113.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_413" r="3" transform="matrix(1 0 0 1 126.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_414" r="3" transform="matrix(1 0 0 1 140.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_415" r="3" transform="matrix(1 0 0 1 153.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_416" r="3" transform="matrix(1 0 0 1 166.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_417" r="3" transform="matrix(1 0 0 1 180.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_418" r="3" transform="matrix(1 0 0 1 193.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_419" r="3" transform="matrix(1 0 0 1 206.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_420" r="3" transform="matrix(1 0 0 1 220.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_421" r="3" transform="matrix(1 0 0 1 233.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_422" r="3" transform="matrix(1 0 0 1 246.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_423" r="3" transform="matrix(1 0 0 1 260.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_424" r="3" transform="matrix(1 0 0 1 273.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_425" r="3" transform="matrix(1 0 0 1 286.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_426" r="3" transform="matrix(1 0 0 1 300.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_427" r="3" transform="matrix(1 0 0 1 313.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_428" r="3" transform="matrix(1 0 0 1 326.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_429" r="3" transform="matrix(1 0 0 1 340.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_430" r="3" transform="matrix(1 0 0 1 353.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_431" r="3" transform="matrix(1 0 0 1 366.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_432" r="3" transform="matrix(1 0 0 1 380.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_433" r="3" transform="matrix(1 0 0 1 393.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_434" r="3" transform="matrix(1 0 0 1 406.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_435" r="3" transform="matrix(1 0 0 1 420.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_436" r="3" transform="matrix(1 0 0 1 433.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_437" r="3" transform="matrix(1 0 0 1 446.7 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_438" r="3" transform="matrix(1 0 0 1 460.0 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_439" r="3" transform="matrix(1 0 0 1 473.3 192.7)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_440" r="3" transform="matrix(1 0 0 1 6.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_441" r="3" transform="matrix(1 0 0 1 20.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_442" r="3" transform="matrix(1 0 0 1 33.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_443" r="3" transform="matrix(1 0 0 1 46.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_444" r="3" transform="matrix(1 0 0 1 60.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_445" r="3" transform="matrix(1 0 0 1 73.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_446" r="3" transform="matrix(1 0 0 1 86.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_447" r="3" transform="matrix(1 0 0 1 100.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_448" r="3" transform="matrix(1 0 0 1 113.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_449" r="3" transform="matrix(1 0 0 1 126.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_450" r="3" transform="matrix(1 0 0 1 140.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_451" r="3" transform="matrix(1 0 0 1 153.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_452" r="3" transform="matrix(1 0 0 1 166.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_453" r="3" transform="matrix(1 0 0 1 180.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_454" r="3" transform="matrix(1 0 0 1 193.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_455" r="3" transform="matrix(1 0 0 1 206.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_456" r="3" transform="matrix(1 0 0 1 220.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_457" r="3" transform="matrix(1 0 0 1 233.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_458" r="3" transform="matrix(1 0 0 1 246.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_459" r="3" transform="matrix(1 0 0 1 260.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_460" r="3" transform="matrix(1 0 0 1 273.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_461" r="3" transform="matrix(1 0 0 1 286.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_462" r="3" transform="matrix(1 0 0 1 300.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_463" r="3" transform="matrix(1 0 0 1 313.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_464" r="3" transform="matrix(1 0 0 1 326.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_465" r="3" transform="matrix(1 0 0 1 340.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_466" r="3" transform="matrix(1 0 0 1 353.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_467" r="3" transform="matrix(1 0 0 1 366.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_468" r="3" transform="matrix(1 0 0 1 380.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_469" r="3" transform="matrix(1 0 0 1 393.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_470" r="3" transform="matrix(1 0 0 1 406.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_471" r="3" transform="matrix(1 0 0 1 420.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_472" r="3" transform="matrix(1 0 0 1 433.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_473" r="3" transform="matrix(1 0 0 1 446.7 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_474" r="3" transform="matrix(1 0 0 1 460.0 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
+<circle id="reaction_node_475" r="3" transform="matrix(1 0 0 1 473.3 206.0)" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="0.5"/>
   <circle id="reaction_palette_0" cx="640" cy="0" r="1" fill="#000000" stroke="#000000" stroke-width="1"/>
-  <circle id="reaction_palette_1" cx="640" cy="0" r="1" fill="#111111" stroke="#111111" stroke-width="1"/>
-  <circle id="reaction_palette_2" cx="640" cy="0" r="1" fill="#222222" stroke="#222222" stroke-width="1"/>
-  <circle id="reaction_palette_3" cx="640" cy="0" r="1" fill="#333333" stroke="#333333" stroke-width="1"/>
-  <circle id="reaction_palette_4" cx="640" cy="0" r="1" fill="#444444" stroke="#444444" stroke-width="1"/>
-  <circle id="reaction_palette_5" cx="640" cy="0" r="1" fill="#555555" stroke="#555555" stroke-width="1"/>
-  <circle id="reaction_palette_6" cx="640" cy="0" r="1" fill="#666666" stroke="#666666" stroke-width="1"/>
-  <circle id="reaction_palette_7" cx="640" cy="0" r="1" fill="#777777" stroke="#777777" stroke-width="1"/>
-  <circle id="reaction_palette_8" cx="640" cy="0" r="1" fill="#888888" stroke="#888888" stroke-width="1"/>
-  <circle id="reaction_palette_9" cx="640" cy="0" r="1" fill="#999999" stroke="#999999" stroke-width="1"/>
-  <circle id="reaction_palette_10" cx="640" cy="0" r="1" fill="#aaaaaa" stroke="#aaaaaa" stroke-width="1"/>
-  <circle id="reaction_palette_11" cx="640" cy="0" r="1" fill="#bbbbbb" stroke="#bbbbbb" stroke-width="1"/>
-  <circle id="reaction_palette_12" cx="640" cy="0" r="1" fill="#cccccc" stroke="#cccccc" stroke-width="1"/>
-  <circle id="reaction_palette_13" cx="640" cy="0" r="1" fill="#dddddd" stroke="#dddddd" stroke-width="1"/>
-  <circle id="reaction_palette_14" cx="640" cy="0" r="1" fill="#eeeeee" stroke="#eeeeee" stroke-width="1"/>
-  <circle id="reaction_palette_15" cx="640" cy="0" r="1" fill="#ffffff" stroke="#ffffff" stroke-width="1"/>
+  <circle id="reaction_palette_1" cx="640" cy="0" r="1" fill="#323232" stroke="#323232" stroke-width="1"/>
+  <circle id="reaction_palette_2" cx="640" cy="0" r="1" fill="#4B4B4B" stroke="#4B4B4B" stroke-width="1"/>
+  <circle id="reaction_palette_3" cx="640" cy="0" r="1" fill="#5A5A5A" stroke="#5A5A5A" stroke-width="1"/>
+  <circle id="reaction_palette_4" cx="640" cy="0" r="1" fill="#646464" stroke="#646464" stroke-width="1"/>
+  <circle id="reaction_palette_5" cx="640" cy="0" r="1" fill="#707070" stroke="#707070" stroke-width="1"/>
+  <circle id="reaction_palette_6" cx="640" cy="0" r="1" fill="#7D7D7D" stroke="#7D7D7D" stroke-width="1"/>
+  <circle id="reaction_palette_7" cx="640" cy="0" r="1" fill="#969696" stroke="#969696" stroke-width="1"/>
+  <circle id="reaction_palette_8" cx="640" cy="0" r="1" fill="#AFAFAF" stroke="#AFAFAF" stroke-width="1"/>
+  <circle id="reaction_palette_9" cx="640" cy="0" r="1" fill="#CBCBCB" stroke="#CBCBCB" stroke-width="1"/>
+  <circle id="reaction_palette_10" cx="640" cy="0" r="1" fill="#CDCDCD" stroke="#CDCDCD" stroke-width="1"/>
 </g>
