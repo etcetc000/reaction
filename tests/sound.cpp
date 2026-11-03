@@ -166,6 +166,44 @@ void test_table() {
     check(ok, "voicing table: a voicing without its root, out of range or repeating a tone");
 }
 
+// Golden output: exact samples of fixed patches, hashed (FNV-1a over the Q31 words), so a CPU refactor
+// that must not change the sound proves it. Regenerate only for a deliberate sound change.
+struct Golden { const char* name; double seed, field, organ, breath, drift, age, hz; unsigned restart; opxy::u32 hash; };
+void test_golden() {
+    static const Golden cases[] = {
+        {"default A3", 8, 2, .2, .25, .35, .3, 220, 0, 0xa7bf00d3},
+        {"6ths C6 restarts", 45, 5, .2, .25, .35, .3, 1046.5, 37, 0xcc2cc95a},
+        {"spars", 41, 7, .2, .25, .35, .3, 220, 0, 0x9ae7a707},
+        {"organ 0, clstr", 3, 0, 0, .25, .35, .3, 330, 0, 0x29257a4f},
+        {"organ 1, oct", 20, 6, 1, .25, .35, .3, 110, 0, 0xe35adebe},
+        {"breath+drift 1", 8, 2, .2, 1, 1, .3, 440, 0, 0xe712fb06},
+        {"age 1, high", 30, 4, .5, .25, .35, 1, 2093, 23, 0x3443d6ef},
+    };
+    static Voice voice;
+    static Shared shared;
+    bool ok = true;
+    for (const Golden& g : cases) {
+        Patch patch;
+        patch.p[seed] = choice(static_cast<unsigned>(g.seed), 64);
+        patch.p[field] = choice(static_cast<unsigned>(g.field), 8);
+        patch.p[organ] = q31(g.organ); patch.p[breath] = q31(g.breath); patch.p[drift] = q31(g.drift); patch.p[age] = q31(g.age);
+        initialize(voice, shared, 3);
+        start(voice, shared, 3);
+        opxy::u32 pitch[opxy::block_frames];
+        for (unsigned i = 0; i < opxy::block_frames; ++i) pitch[i] = increment(g.hz);
+        opxy::i32 out[opxy::block_frames];
+        opxy::u32 h = 2166136261u;
+        for (unsigned block = 0; block < 1400; ++block) {
+            if (g.restart && block % g.restart == g.restart - 1) start(voice, shared, 3);
+            render(voice, shared, 3, out, patch.p, pitch);
+            for (unsigned i = 0; i < opxy::block_frames; ++i)
+                for (int b = 0; b < 4; ++b) { h ^= (static_cast<opxy::u32>(out[i]) >> (8 * b)) & 255u; h *= 16777619u; }
+        }
+        if (h != g.hash) { std::printf("  golden: %s hash 0x%08x, expected 0x%08x\n", g.name, h, g.hash); ok = false; }
+    }
+    check(ok, "golden: the output changed");
+}
+
 void test_bite() {
     Patch patch;
     patch.p[age] = 0;
@@ -236,6 +274,7 @@ int main() {
     test_pitch();
     test_bite();
     test_living();
+    test_golden();
     if (!failures) std::puts("PASS reaction sound tests");
     return failures ? 1 : 0;
 }

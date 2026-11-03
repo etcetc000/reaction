@@ -64,6 +64,24 @@ inline i32 saw(u32 p, u32 inc, u32 r) {
     return s;
 }
 
+// The plain ramp, saw() without its polyBLEP step.
+inline i32 ramp(u32 p) { return static_cast<i32>(p >> 16) - 32768; }
+
+// Where saw() differs from ramp(): the samples of a block whose phase is within one increment after a
+// wrap (p < inc) or before one (−p < inc). Calls fix(i) for each, in order, stepping from one to the
+// next with a divide instead of testing every sample.
+template <class Fix>
+inline void wraps(u32 p, u32 inc, Fix fix) {
+    if (!inc) return;
+    for (u32 i = 0; i < opxy::block_frames;) {
+        if (p < inc || 0u - p < inc) fix(i);
+        const u32 d = 0u - p;  // distance to the next wrap; 0 at p = 0
+        const u32 k = d > inc ? (d - 1) / inc : 1;  // lands where −p is in [1, inc]: the pre-wrap sample or the one before p = 0
+        i += k;
+        p += k * inc;
+    }
+}
+
 inline u16 step(u16 s) { return static_cast<u16>((s >> 1) ^ (-(s & 1u) & 0xb400u)); }
 
 inline i32 clamp(i32 x, i32 limit) { return x > limit ? limit : x < -limit ? -limit : x; }
@@ -182,21 +200,30 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     for (u32 n = 0; n < count; ++n) {
         const i32 level = tone_level(v, semis[n], breath_q15);
         const i32 saw_gain = (saw_gain_q14 * level) >> 15, organ_gain = (organ_gain_q15 * level) >> 15;
-        // Separate short passes keep Blackfin's registers from spilling.
         u32 pa = v.phase_a[n], pb = v.phase_b[n];
         const u32 ia = v.inc_a[n], ib = v.inc_b[n];
         const u32 ra = blep_reciprocal(ia), rb = blep_reciprocal(ib);
-        for (unsigned i = 0; i < opxy::block_frames; ++i) {
-            v.mix[i] += ((saw(pa, ia, ra) + saw(pb, ib, rb)) * saw_gain) >> 15;
-            pa += ia;
-            pb += ib;
-        }
+        // The plain ramps, branch-free; then the few samples around each wrap get their polyBLEP:
+        // the mix only adds, so replacing a sample's plain sum with saw()'s is exact.
+        // The octave sine rides in the same pass (one read-modify-write of the mix, not two).
         u32 po = v.phase_a[n] << 1;
         const u32 io = ia << 1;
         for (unsigned i = 0; i < opxy::block_frames; ++i) {
-            v.mix[i] += (sine[po >> 20] * organ_gain) >> 15;
+            v.mix[i] += (((ramp(pa) + ramp(pb)) * saw_gain) >> 15) + ((sine[po >> 20] * organ_gain) >> 15);
+            pa += ia;
+            pb += ib;
             po += io;
         }
+        const u32 pa0 = v.phase_a[n], pb0 = v.phase_b[n];
+        const auto fix = [&](u32 i) {
+            const u32 a = pa0 + i * ia, b = pb0 + i * ib;
+            v.mix[i] += (((saw(a, ia, ra) + saw(b, ib, rb)) * saw_gain) >> 15) - (((ramp(a) + ramp(b)) * saw_gain) >> 15);
+        };
+        wraps(pa0, ia, fix);
+        wraps(pb0, ib, [&](u32 i) {
+            const u32 a = pa0 + i * ia;
+            if (!(a < ia || 0u - a < ia)) fix(i);  // saw a's own pass already fixed it
+        });
         v.phase_a[n] = pa;
         v.phase_b[n] = pb;
     }
