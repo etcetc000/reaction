@@ -127,7 +127,7 @@ inline void place_note(const DisplayState& s, i32 semi, u32 field, i32 scale_q10
 // The chord's seeds: a strike, or the rest shape when the seed or field changes.
 inline void strike(DisplayState& s, const opxy::draw::Input& in, i32 strength) {
     const u32 shape = choice(in.slots[0], 64) * 8 + choice(in.slots[4], 8);
-    const opxy::i16* semis = semis_flat + shape * 5;
+    const opxy::i16* semis = semis_flat + shape * voicing_stride;
     const i32 organ = amount15(in.slots[3]), breath = amount15(in.slots[7]);
     for (u32 n = 0; n < note_count[shape]; ++n) {
         i32 x, y;
@@ -265,7 +265,7 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
         s.lfsr = step(s.lfsr);
         s.wander_y += ((static_cast<i32>(s.lfsr & 255) - 128) * drift >> 16) - (s.wander_y >> 5);
         // Breath's living chord, while held: a tone whose ring level falls under half is eaten back.
-        const opxy::i16* semis = semis_flat + (shape - 1) * 5;
+        const opxy::i16* semis = semis_flat + (shape - 1) * voicing_stride;
         const u32 count = note_count[shape - 1];
         const i32 breath = amount15(in.slots[7]);
         for (i32 k = (elapsed * 344) >> 10; k > 0; --k) breathe(s, semis, count, breath);

@@ -115,7 +115,7 @@ void test_pitch() {
     double expected[5];
     unsigned want = 0;
     for (unsigned n = 0; n < note_count[shape]; ++n) {
-        const double hz = 220.0 * std::pow(2.0, semis_flat[shape * 5 + n] / 12.0);
+        const double hz = 220.0 * std::pow(2.0, semis_flat[shape * voicing_stride + n] / 12.0);
         if (hz >= 100 && hz < 400) expected[want++] = hz;
     }
     check(want >= 3, "2 pitch: the default voicing has under three tones at A3");
@@ -154,12 +154,12 @@ void test_table() {
     for (unsigned shape = 0; shape < 512; ++shape) {
         const unsigned count = note_count[shape];
         bool root = false;
-        ok = ok && count >= 2 && count <= 5;
-        for (unsigned n = 0; n < count && n < 5; ++n) {
-            const int semi = semis_flat[shape * 5 + n];
+        ok = ok && count >= 2 && count <= 4;
+        for (unsigned n = 0; n < count && n < 4; ++n) {
+            const int semi = semis_flat[shape * voicing_stride + n];
             root = root || semi == 0;
             ok = ok && semi >= -12 && semi <= 35;
-            for (unsigned m = 0; m < n; ++m) ok = ok && semis_flat[shape * 5 + m] != semi;
+            for (unsigned m = 0; m < n; ++m) ok = ok && semis_flat[shape * voicing_stride + m] != semi;
         }
         ok = ok && root;
     }
@@ -171,13 +171,13 @@ void test_table() {
 struct Golden { const char* name; double seed, field, organ, breath, drift, age, hz; unsigned restart; opxy::u32 hash; };
 void test_golden() {
     static const Golden cases[] = {
-        {"default A3", 8, 2, .2, .25, .35, .3, 220, 0, 0xa7bf00d3},
-        {"6ths C6 restarts", 45, 5, .2, .25, .35, .3, 1046.5, 37, 0xcc2cc95a},
-        {"spars", 41, 7, .2, .25, .35, .3, 220, 0, 0x9ae7a707},
-        {"organ 0, clstr", 3, 0, 0, .25, .35, .3, 330, 0, 0x29257a4f},
-        {"organ 1, oct", 20, 6, 1, .25, .35, .3, 110, 0, 0xe35adebe},
-        {"breath+drift 1", 8, 2, .2, 1, 1, .3, 440, 0, 0xe712fb06},
-        {"age 1, high", 30, 4, .5, .25, .35, 1, 2093, 23, 0x3443d6ef},
+        {"default A3", 8, 2, .2, .25, .35, .3, 220, 0, 0x13094ddf},
+        {"6ths C6 restarts", 45, 5, .2, .25, .35, .3, 1046.5, 37, 0xabe9c732},
+        {"spars", 41, 7, .2, .25, .35, .3, 220, 0, 0x0b669be9},
+        {"organ 0, clstr", 3, 0, 0, .25, .35, .3, 330, 0, 0x317d9351},
+        {"organ 1, oct", 20, 6, 1, .25, .35, .3, 110, 0, 0xa1c67ec8},
+        {"breath+drift 1", 8, 2, .2, 1, 1, .3, 440, 0, 0x979f396e},
+        {"age 1, high", 30, 4, .5, .25, .35, 1, 2093, 23, 0x3cc27897},
     };
     static Voice voice;
     static Shared shared;

@@ -7,7 +7,7 @@ Each voicing is a settled 1-D Gray-Scott line around the played note: its spots 
 - Seed picks the start: where the first spots are, a lumpy feed landscape that spaces them
   unevenly, and a slight (+-12%) detune of the semitone lattice.
 Tones: the spot nearest the root cell is the root (0); then the nearest others, above the root
-preferred (a note below counts three times its distance), up to five, inside -12..+35.
+preferred (a note below counts three times its distance), up to four (CPU: a voice costs ~0.8% a tone), inside -12..+35.
 python3 tools/rd_voicings.py prints a summary per field (about a minute).
 """
 import math
@@ -49,18 +49,18 @@ def voicing(seed, field):
         return [0, 12]
     near = min(spots, key=lambda p: abs(p - root))
     semis = {round((p - near) / cells) for p in spots}
-    pick = sorted((s for s in semis if -12 <= s <= 35), key=lambda s: s if s >= 0 else -3 * s)[:5]
+    pick = sorted((s for s in semis if -12 <= s <= 35), key=lambda s: s if s >= 0 else -3 * s)[:4]
     if len(pick) < 2:
         pick.append(12)
     return sorted(pick)
 
 
 def table():
-    """voicings[seed][field], each 2..5 semitones including 0, checked."""
+    """voicings[seed][field], each 2..4 semitones including 0, checked."""
     t = [[voicing(s, f) for f in range(len(FIELDS))] for s in range(SEEDS)]
     for row in t:
         for c in row:
-            assert 0 in c and 2 <= len(c) <= 5 and len(set(c)) == len(c) and all(-12 <= s <= 35 for s in c), c
+            assert 0 in c and 2 <= len(c) <= 4 and len(set(c)) == len(c) and all(-12 <= s <= 35 for s in c), c
     return t
 
 

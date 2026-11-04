@@ -31,11 +31,12 @@ semis, counts = [], []
 for row in table():
     for n in row:
         counts.append(len(n))
-        semis.extend(n + [0] * (5 - len(n)))
-emit("// semis[seed][field][note], count[seed][field]")
+        semis.extend(n + [0] * (4 - len(n)))
+emit("// semis[seed][field][note], count[seed][field]: up to four tones")
+emit("const unsigned voicing_stride = 4;")
 arr("opxy::i16", "semis_flat", semis, 20)
 arr("opxy::u8", "note_count", counts, 16)
-arr("opxy::i32", "reciprocal_q15", [0] + [min(32767, round(32768 / n)) for n in range(1, 6)])
+arr("opxy::i32", "reciprocal_q15", [0] + [min(32767, round(32768 / n)) for n in range(1, 5)])
 
 # log2(1 + i/32) in Q16, 33 entries.
 arr("opxy::i32", "log2_table", [round(math.log2(1 + i / 32) * 65536) for i in range(33)], 11)

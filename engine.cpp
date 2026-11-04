@@ -2,6 +2,8 @@
 #include "tables.h"
 #include <opxy/q31.hpp>
 
+static_assert(reaction::max_notes == reaction::voicing_stride, "voice arrays fit the voicing table");
+
 namespace reaction {
 using opxy::i16;
 using opxy::i32;
@@ -91,7 +93,7 @@ inline void start(Voice& v, Shared&, u32 owner) {
     // Staggered phases: ten aligned saws would click.
     for (unsigned n = 0; n < max_notes; ++n) {
         v.phase_a[n] = n * 0x33333333u + 0x10000000u;
-        v.phase_b[n] = (n + 1) * 0x9e3779b9u;
+        v.offset[n] = (n + 1) * 0x9e3779b9u;
     }
     v.ic1 = v.ic2 = v.held = 0;
     v.hold_count = 0;
@@ -171,7 +173,7 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
 
     const u32 shape = enum_index(parameters[0], 64) * 8 + enum_index(parameters[4], 8);  // seed * 8 + field
     const u32 count = note_count[shape];
-    const i16* semis = semis_flat + shape * max_notes;
+    const i16* semis = semis_flat + shape * voicing_stride;
 
     // Drift: a detune spread plus a slow wander shared by every saw.
     v.lfsr = step(v.lfsr);
@@ -187,45 +189,54 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     for (u32 n = 0; n < count; ++n) {
         const u32 base = mul_u32_q28(root, ratio_q28[semis[n] + 12]);
         v.inc_a[n] = mul_u32_q28(base, det_a);
-        v.inc_b[n] = mul_u32_q28(base, det_b);
+        // The second saw is the first one, offset: the offset grows by the detune's whole block of
+        // phase each block, so the pair beats as a detuned pair from one accumulator.
+        v.offset[n] += (mul_u32_q28(base, det_b) - v.inc_a[n]) * opxy::block_frames;
     }
 
-    // Saw pair × (1 − 0.6·organ) + octave sine × 0.35·(0.3 + 2·organ).
+    // Saw pair × (1 − 0.6·organ) + octave sine × organ·(1.4 − 0.6·organ): silent (and skipped) at 0,
+    // 0.26 at the default 0.2, 0.8 at full.
     const i32 organ = v.smooth[s_organ];
     const i32 saw_gain_q14 = (opxy::q31::maximum - multiply(organ, 0x4ccccccd)) >> 17;
-    const i32 organ_gain_q15 = (0x0d70a3d7 + multiply(organ, 0x5999999a)) >> 16;
+    const i32 organ_gain_q15 = multiply(organ, 0x5999999a - multiply(organ, 0x26666666)) >> 15;
     breathe(v, semis, count, v.smooth[s_breath]);
     const i32 breath_q15 = v.smooth[s_breath] >> 16;
     for (unsigned i = 0; i < opxy::block_frames; ++i) v.mix[i] = 0;
     for (u32 n = 0; n < count; ++n) {
         const i32 level = tone_level(v, semis[n], breath_q15);
         const i32 saw_gain = (saw_gain_q14 * level) >> 15, organ_gain = (organ_gain_q15 * level) >> 15;
-        u32 pa = v.phase_a[n], pb = v.phase_b[n];
-        const u32 ia = v.inc_a[n], ib = v.inc_b[n];
-        const u32 ra = blep_reciprocal(ia), rb = blep_reciprocal(ib);
+        u32 pa = v.phase_a[n];
+        const u32 off = v.offset[n], ia = v.inc_a[n];
+        const u32 ra = blep_reciprocal(ia);
         // The plain ramps, branch-free; then the few samples around each wrap get their polyBLEP:
         // the mix only adds, so replacing a sample's plain sum with saw()'s is exact.
         // The octave sine rides in the same pass (one read-modify-write of the mix, not two).
-        u32 po = v.phase_a[n] << 1;
-        const u32 io = ia << 1;
-        for (unsigned i = 0; i < opxy::block_frames; ++i) {
-            v.mix[i] += (((ramp(pa) + ramp(pb)) * saw_gain) >> 15) + ((sine[po >> 20] * organ_gain) >> 15);
-            pa += ia;
-            pb += ib;
-            po += io;
+        i32* const mix = v.mix;
+        if (organ_gain) {
+            u32 po = pa << 1;
+            const u32 io = ia << 1;
+            for (unsigned i = 0; i < opxy::block_frames; ++i) {
+                mix[i] += (((ramp(pa) + ramp(pa + off)) * saw_gain) >> 15) + ((sine[po >> 20] * organ_gain) >> 15);
+                pa += ia;
+                po += io;
+            }
+        } else {
+            for (unsigned i = 0; i < opxy::block_frames; ++i) {
+                mix[i] += ((ramp(pa) + ramp(pa + off)) * saw_gain) >> 15;
+                pa += ia;
+            }
         }
-        const u32 pa0 = v.phase_a[n], pb0 = v.phase_b[n];
+        const u32 pa0 = v.phase_a[n], pb0 = pa0 + off;
         const auto fix = [&](u32 i) {
-            const u32 a = pa0 + i * ia, b = pb0 + i * ib;
-            v.mix[i] += (((saw(a, ia, ra) + saw(b, ib, rb)) * saw_gain) >> 15) - (((ramp(a) + ramp(b)) * saw_gain) >> 15);
+            const u32 a = pa0 + i * ia, b = pb0 + i * ia;
+            mix[i] += (((saw(a, ia, ra) + saw(b, ia, ra)) * saw_gain) >> 15) - (((ramp(a) + ramp(b)) * saw_gain) >> 15);
         };
         wraps(pa0, ia, fix);
-        wraps(pb0, ib, [&](u32 i) {
+        wraps(pb0, ia, [&](u32 i) {
             const u32 a = pa0 + i * ia;
             if (!(a < ia || 0u - a < ia)) fix(i);  // saw a's own pass already fixed it
         });
         v.phase_a[n] = pa;
-        v.phase_b[n] = pb;
     }
 
     // Bite filter cutoff in Q16 octaves: tone × (1 + 6.5·bite·env) × 50% key tracking.

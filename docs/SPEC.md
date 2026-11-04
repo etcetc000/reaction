@@ -41,7 +41,8 @@ Smooth every continuous control with a one-pole toward its target each sample or
 
 ## 3. Seed and field: voicings grown by reaction-diffusion (per block)
 
-Read `pitch[0]` once per block (bends at 1.45 ms granularity are fine). Play at most **5** notes.
+Read `pitch[0]` once per block (bends at 1.45 ms granularity are fine). Play at most **4** notes
+(2026-11-03: was 5; a voice costs about 0.8% of the block budget per tone).
 
 The chord is not a hand table: `tools/rd_voicings.py` grows each voicing on a 1-D Gray-Scott line
 (F .04, k .06, Du .1, Dv .05, no-flux ends, 4000 steps) around the played note, and its settled spots
@@ -53,16 +54,22 @@ are the chord tones.
 - **Seed** (64) sets the start: a seed at the root cell plus 1–4 random ones, a lumpy feed landscape
   (three smooth sine waves) that spaces spots unevenly, and a ±12% detune of the semitone lattice.
 - **Tones:** the spot nearest the root cell is the root (0). Then the nearest others, above the root
-  preferred (a note below costs three times its distance), up to five, inside −12..+35. A lone root
+  preferred (a note below costs three times its distance), up to four, inside −12..+35. A lone root
   gets its octave.
 
 64 × 8 = 512 voicings (384 distinct), from familiar m7-like stacks to experimental clusters and
 sparse dyads. The generator measures the mean gap per field and checks every voicing (root
-present, 2–5 distinct tones, in range). Precompute `semis_flat[512 × 5]` + `note_count[512]` (index
+present, 2–4 distinct tones, in range). Precompute `semis_flat[512 × 4]` + `note_count[512]` (index
 seed × 8 + field) and a const `ratio_q28[48]` (index s+12).
 Per block: `inc[n] = mul_u32_q28(pitch[0], ratio_q28[semis+12])`.
 
 ## 4. Oscillators
+
+**As built (2026-11-03), superseding the table plan below:** one phase accumulator per note and
+polyBLEP saws. The second saw is the first read at a phase offset that grows each block by the detune's
+block of phase, `inc × (det_b − det_a) × 64`: the same beating as a detuned pair, from one accumulator. A
+branch-free pass adds the plain ramps; a fix-up visits only the samples within one increment of a wrap and
+swaps in the polyBLEP-corrected value (exact, since the mix only adds).
 
 - Per note two saws, detuned by ±`d` cents, `d = 2 + 13 × drift` *(ref 7 c at default)*. Precompute the
   two detune ratios in Q28 per block (table over d in 0.25-cent steps or a short polynomial).
@@ -78,7 +85,8 @@ Per block: `inc[n] = mul_u32_q28(pitch[0], ratio_q28[semis+12])`.
 ## 5. Organ layer and breath
 
 - Organ: `sine(phase_a[n] << 1)` — an octave-up sine read from the first saw's phase, so no extra state.
-  Mix per note: `saw × (1 − 0.6·organ) + organ_sine × 0.35·(0.3 + 2·organ)`, clamp gains ≤ 1 *(ref 0.35)*.
+  Mix per note: `saw × (1 − 0.6·organ) + organ_sine × organ·(1.4 − 0.6·organ)`: silent and skipped at 0,
+  0.26 at the default 0.2, 0.8 at full (2026-11-03; was 0.35·(0.3 + 2·organ), never off).
 - Sum notes and scale by `1/count` (table of five reciprocals).
 - Breath: LFSR white noise × envelope starting at `0.5 × breath` on `start()`, decaying with τ = 12 ms
   (per-sample Q31 coefficient 0.998112) *(ref 0.25, 12 ms)*.
@@ -180,7 +188,9 @@ one stroke.
 2. **Pitch** — the default voicing (seed 9, maj3), A3 root: the table's tones between 100 and 400 Hz are
    as many largest peaks there, each within ±3 cents (use a 16384-point window after 0.5 s).
 3. **Bite** — Bite = 1: spectral centroid of 0–50 ms > 2 × centroid of 300–400 ms. Bite = 0: ratio < 1.3.
-4. **Voicing table** — every voicing has its root and 2–5 distinct tones inside −12..+35.
+4. **Voicing table** — every voicing has its root and 2–4 distinct tones inside −12..+35.
+   **Golden** — seven fixed patches' exact output hashes; CPU refactors must keep them (regenerated
+   2026-11-03 for the four-tone, one-accumulator voice).
 5. **Silence** — Breath = 0, start then render with organ = 0 and Tone at minimum after 4 s: RMS below
    −70 dBFS (no DC, no denormal-like hiss from the LFSR path).
 6. **Ratios** — `mul_u32_q28` accuracy test from §2.
