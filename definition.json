@@ -231,7 +231,7 @@
     }
   },
   "resources": {
-    "voiceBytes": 584,
+    "voiceBytes": 552,
     "voiceAlignment": 4,
     "voiceCapacity": 8,
     "sharedBytes": 0,
