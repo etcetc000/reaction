@@ -251,13 +251,17 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
 
     const i32 recip = reciprocal_q15[count];
     const i32 breath_amount = v.smooth[s_breath] >> 1;
-    i32 ic1 = v.ic1, ic2 = v.ic2;
+    // Voice fields in locals for the loop: written through `v` they'd be reloaded and stored every
+    // sample (the compiler can't prove `output` doesn't alias the voice).
+    i32 ic1 = v.ic1, ic2 = v.ic2, breath = v.breath, held = v.held;
+    u16 lfsr = v.lfsr, hold_count = v.hold_count;
+    const i32* const mix = v.mix;
     for (unsigned i = 0; i < opxy::block_frames; ++i) {
         // Voice sum at 1.0 = 2^27, leaving the resonant integrators headroom.
-        v.lfsr = step(v.lfsr);
-        const i32 noise = multiply(v.breath, multiply(breath_amount, static_cast<i32>(static_cast<i16>(v.lfsr)) * 65536)) >> 4;
-        v.breath = multiply(v.breath, breath_decay);
-        const i32 x = ((v.mix[i] * recip) >> 3) + noise;
+        lfsr = step(lfsr);
+        const i32 noise = multiply(breath, multiply(breath_amount, static_cast<i32>(static_cast<i16>(lfsr)) * 65536)) >> 4;
+        breath = multiply(breath, breath_decay);
+        const i32 x = ((mix[i] * recip) >> 3) + noise;
 
         const i32 v3 = x - ic2;
         const i32 v1 = multiply(a1, ic1) + multiply(a2, v3);
@@ -265,9 +269,9 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
         ic1 = 2 * v1 - ic1;
         ic2 = 2 * v2 - ic2;
 
-        if (v.hold_count == 0) { v.held = v2 * 6; v.hold_count = hold; }  // ×3 make-up gain into the soft clip
-        --v.hold_count;
-        i32 s = v.held;
+        if (hold_count == 0) { held = v2 * 6; hold_count = hold; }  // ×3 make-up gain into the soft clip
+        --hold_count;
+        i32 s = held;
         s += multiply((s & mask) - s, blend);
 
         // Cubic soft clip: unity for small signals, peak exactly 0.25 FS (outputPeakQ31).
@@ -277,5 +281,9 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     }
     v.ic1 = ic1;
     v.ic2 = ic2;
+    v.breath = breath;
+    v.held = held;
+    v.lfsr = lfsr;
+    v.hold_count = hold_count;
 }
 }
