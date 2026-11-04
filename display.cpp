@@ -13,6 +13,10 @@ using opxy::u32;
 using opxy::draw::unit;
 
 const u32 redraw_budget = 16;
+// The colony's growth kill rate (Q15) and where the release ramp ends; every stab also speckles.
+const i32 kFeed = 1147, kGrow = 1966, kDissolve = 2424;  // F .035, k .060 (labyrinths), ramping to .074
+const i32 kSpeckle = 6;
+const i32 kGain = 32;  // field concentration to stroke, x2 (Q4): spot cores full, the channels between dark
 const i32 pitch_q10 = 19661;                 // 480 / 25 px, Q10
 const i32 left_q10 = 9830, top_q10 = 50381;  // 9 rows centred in y 38..214
 // Line engraving (screen revision 04, h5): each dot is a 14 px, 45-degree stroke scaled 0.3 + 1.65c
@@ -133,12 +137,14 @@ inline void strike(DisplayState& s, const opxy::draw::Input& in, i32 strength) {
         i32 x, y;
         place_note(s, semis[n], shape & 7, unit, x, y);
         seed(s, x, y, semis[n] < 0 ? 384 : 256, strength);  // a note below the root seeds larger
+        // A satellite half a dot outward and across: more blobs to meet and join into mazes.
+        seed(s, x + ((x - 3200) >> 2) + 96, y + ((y - 1152) >> 2) - 64, 154, strength >> 1);
         if (organ > 1638) {
             place_note(s, semis[n], shape & 7, unit / 2, x, y);
             seed(s, x, y, 154, (organ * 4) / 5);
         }
     }
-    for (i32 k = 0; k < (breath * 40) >> 15; ++k) {  // breath: speckle on each strike, as the concept
+    for (i32 k = 0; k < kSpeckle + ((breath * 40) >> 15); ++k) {  // speckle on each strike; Breath adds more
         s.lfsr = step(s.lfsr);
         const i32 x = static_cast<i32>((static_cast<u32>(s.lfsr) * (dots_x * 256)) >> 16);
         s.lfsr = step(s.lfsr);
@@ -179,7 +185,7 @@ inline u32 target(const DisplayState& s, u32 i, u32 j, i32 flash, u32 levels) {
     const i32 top = (v[y0 * s.nx + x0] * (256 - fx) + v[y0 * s.nx + x1] * fx) >> 8;
     const i32 bottom = (v[y1 * s.nx + x0] * (256 - fx) + v[y1 * s.nx + x1] * fx) >> 8;
     const i32 mean = (top * (256 - fy) + bottom * fy) >> 8;
-    i32 c = mean * 3 + (mean >> 2);  // x3.25: a grown spot reads as full
+    i32 c = (mean * kGain) >> 4;  // a grown spot's core reads as full; the channels between stay dark
     c += (c * flash) >> 15;          // bite: the strike flashes brighter
     return posterise[levels - 3][(clip15(c) * 15 + 16384) >> 15];
 }
@@ -277,13 +283,14 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
                 place_note(s, semis[n], (shape - 1) & 7, unit, x, y);
                 if (level < 16384) seed(s, x, y, 384, (level - 16384) >> 3);
             }
-        // Growing: k .062. Dissolving: k ramps .062 -> .074 over 2.5 s (a fixed rate either holds or
-        // collapses in under half a second; the ramp shrinks spots in stages, gone in ~2.7 s).
-        const i32 k = s.phase == 1 ? 2032 : 2032 + ((s.fade < 2560 ? s.fade : 2560) * 157 >> 10);
+        // Growing: k at kGrow, in the labyrinth regime (spots split and join into mazes). Dissolving: k
+        // ramps to .074 over 2.5 s (a fixed rate either holds or collapses in under half a second; the
+        // ramp shrinks the colony in stages).
+        const i32 k = s.phase == 1 ? kGrow : kGrow + (((s.fade < 2560 ? s.fade : 2560) * (kDissolve - kGrow)) >> 11) * 4 / 5;
         const i32 steps = in.reduced_motion ? 2 : opxy::draw::clamp((elapsed * 240) >> 10, 1, 8);
         for (i32 n = 0; n < steps; ++n) {
             s.lfsr = step(s.lfsr);
-            grow(s, 1147 + ((((static_cast<i32>(s.lfsr) - 32768) * 66) >> 15) * drift >> 15), k);
+            grow(s, kFeed + ((((static_cast<i32>(s.lfsr) - 32768) * 66) >> 15) * drift >> 15), k);
         }
         if (s.phase == 1 && !held) {
             s.awake -= elapsed;

@@ -159,6 +159,10 @@ one stroke.
   Dot level 0–15, as the concept page: radius `1 + 4.8c` px (2.6 px across at level 1, under the
   3 px legibility floor at the owner's call), onto the 11 stock greys; level 0 hides the dot. Each
   dot samples the field bilinearly at its centre, so tone falls off softly.
+- **Maze revision (2026-11-03):** growth kill .060 (was .062), so spots split and join into labyrinths; each
+  tone seeds a satellite spot too, every stab speckles 6 spots (Breath adds up to 40 more), and the field
+  draws at ×2 (was ×3.25) so spot cores read full and the channels between stay dark. Release still ramps
+  the kill to .074.
 - **The field:** Gray-Scott in Q15, F .035 (Drift jitters it ±.002) / k .062 / Du .2 / Dv .1, at 25z × 9z cells,
   z = 1–2 in quarter steps from Tone (coarse blobs dark, fine grain bright). A Tone change resamples
   by nearest cell, because bilinear blurs the spots away.
