@@ -69,6 +69,17 @@ inline i32 saw(u32 p, u32 inc, u32 r) {
 // The plain ramp, saw() without its polyBLEP step.
 inline i32 ramp(u32 p) { return static_cast<i32>(p >> 16) - 32768; }
 
+// sin(2π·p) for a 32-bit phase, Q15, from arithmetic alone: the parabola 4u(1 − |u|), then
+// + 0.225·(y|y| − y), which takes its 3rd harmonic from −30 to about −55 dB. No table: a table in the
+// module's DDR missed the cache on almost every read (Organ cost ~2.2% of the block on the device).
+inline i32 osc_sine(u32 p) {
+    const i32 x = static_cast<i32>(p) >> 16;
+    const i32 a = x < 0 ? -x : x;
+    const i32 y = (x * (32768 - a)) >> 13;
+    const i32 ya = y < 0 ? -y : y;
+    return y + (((((y * ya) >> 15) - y) * 7373) >> 15);
+}
+
 // Where saw() differs from ramp(): the samples of a block whose phase is within one increment after a
 // wrap (p < inc) or before one (−p < inc). Calls fix(i) for each, in order, stepping from one to the
 // next with a divide instead of testing every sample.
@@ -78,9 +89,32 @@ inline void wraps(u32 p, u32 inc, Fix fix) {
     for (u32 i = 0; i < opxy::block_frames;) {
         if (p < inc || 0u - p < inc) fix(i);
         const u32 d = 0u - p;  // distance to the next wrap; 0 at p = 0
-        const u32 k = d > inc ? (d - 1) / inc : 1;  // lands where −p is in [1, inc]: the pre-wrap sample or the one before p = 0
+        if (d > inc && ((d - 1) >> 6) >= inc) return;  // (d − 1) / inc >= 64: no more wraps this block
+        // k = (d − 1) / inc, now under 64: six shift-and-subtract steps, exact, no library divide.
+        u32 k = 1;
+        if (d > inc) {
+            u32 r = d - 1;
+            k = 0;
+            for (int b = 5; b >= 0; --b)
+                if ((r >> b) >= inc) { r -= inc << b; k |= 1u << b; }
+        }  // lands where −p is in [1, inc]: the pre-wrap sample or the one before p = 0
         i += k;
         p += k * inc;
+    }
+}
+
+// The two per-sample passes as their own functions: inlined into render()'s tone loop, GCC kept them as
+// branch loops (about 4 cycles of taken-branch a sample); alone they become zero-overhead hardware loops.
+__attribute__((noinline)) void saw_pass(i32* mix, u32 pa, u32 off, u32 ia, i32 gain) {
+    for (unsigned i = 0; i < opxy::block_frames; ++i) {
+        mix[i] += ((ramp(pa) + ramp(pa + off)) * gain) >> 15;
+        pa += ia;
+    }
+}
+__attribute__((noinline)) void sine_pass(i32* mix, u32 p, u32 inc, i32 gain) {
+    for (unsigned i = 0; i < opxy::block_frames; ++i) {
+        mix[i] += (osc_sine(p) * gain) >> 15;
+        p += inc;
     }
 }
 
@@ -194,8 +228,8 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
         v.offset[n] += (mul_u32_q28(base, det_b) - v.inc_a[n]) * opxy::block_frames;
     }
 
-    // Saw pair × (1 − 0.6·organ) + octave sine × organ·(1.4 − 0.6·organ): silent (and skipped) at 0,
-    // 0.26 at the default 0.2, 0.8 at full.
+    // Saw pair × (1 − 0.6·organ); one sine an octave below the played note × organ·(1.4 − 0.6·organ):
+    // silent (and skipped) at 0, 0.26 at the default 0.2, 0.8 at full.
     const i32 organ = v.smooth[s_organ];
     const i32 saw_gain_q14 = (opxy::q31::maximum - multiply(organ, 0x4ccccccd)) >> 17;
     const i32 organ_gain_q15 = multiply(organ, 0x5999999a - multiply(organ, 0x26666666)) >> 15;
@@ -204,28 +238,15 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     for (unsigned i = 0; i < opxy::block_frames; ++i) v.mix[i] = 0;
     for (u32 n = 0; n < count; ++n) {
         const i32 level = tone_level(v, semis[n], breath_q15);
-        const i32 saw_gain = (saw_gain_q14 * level) >> 15, organ_gain = (organ_gain_q15 * level) >> 15;
+        const i32 saw_gain = (saw_gain_q14 * level) >> 15;
         u32 pa = v.phase_a[n];
         const u32 off = v.offset[n], ia = v.inc_a[n];
         const u32 ra = blep_reciprocal(ia);
         // The plain ramps, branch-free; then the few samples around each wrap get their polyBLEP:
         // the mix only adds, so replacing a sample's plain sum with saw()'s is exact.
-        // The octave sine rides in the same pass (one read-modify-write of the mix, not two).
         i32* const mix = v.mix;
-        if (organ_gain) {
-            u32 po = pa << 1;
-            const u32 io = ia << 1;
-            for (unsigned i = 0; i < opxy::block_frames; ++i) {
-                mix[i] += (((ramp(pa) + ramp(pa + off)) * saw_gain) >> 15) + ((sine[po >> 20] * organ_gain) >> 15);
-                pa += ia;
-                po += io;
-            }
-        } else {
-            for (unsigned i = 0; i < opxy::block_frames; ++i) {
-                mix[i] += ((ramp(pa) + ramp(pa + off)) * saw_gain) >> 15;
-                pa += ia;
-            }
-        }
+        saw_pass(mix, pa, off, ia, saw_gain);
+        pa += ia * opxy::block_frames;
         const u32 pa0 = v.phase_a[n], pb0 = pa0 + off;
         const auto fix = [&](u32 i) {
             const u32 a = pa0 + i * ia, b = pb0 + i * ia;
@@ -237,6 +258,15 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
             if (!(a < ia || 0u - a < ia)) fix(i);  // saw a's own pass already fixed it
         });
         v.phase_a[n] = pa;
+    }
+    // The organ: one sine an octave below the played note, at the root's level (Breath included).
+    // × count × 0.485 cancels the mix's 1/count: as loud at every chord size as the old per-tone
+    // octave sines were on three tones (0.84 · √3/3).
+    if (organ_gain_q15) {
+        const i32 g = (((organ_gain_q15 * tone_level(v, 0, breath_q15)) >> 15) * static_cast<i32>(count) * 15892) >> 15;
+        const u32 io = mul_u32_q28(root, det_a) >> 1;
+        sine_pass(v.mix, v.organ_phase, io, g);
+        v.organ_phase += io * opxy::block_frames;
     }
 
     // Bite filter cutoff in Q16 octaves: tone × (1 + 6.5·bite·env) × 50% key tracking.

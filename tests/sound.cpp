@@ -168,16 +168,17 @@ void test_table() {
 
 // Golden output: exact samples of fixed patches, hashed (FNV-1a over the Q31 words), so a CPU refactor
 // that must not change the sound proves it. Regenerate only for a deliberate sound change.
+// Revision 9: the Organ became one computed sine an octave below the root; cases with Organ > 0 re-recorded.
 struct Golden { const char* name; double seed, field, organ, breath, drift, age, hz; unsigned restart; opxy::u32 hash; };
 void test_golden() {
     static const Golden cases[] = {
-        {"default A3", 8, 2, .2, .25, .35, .3, 220, 0, 0x13094ddf},
-        {"6ths C6 restarts", 45, 5, .2, .25, .35, .3, 1046.5, 37, 0xabe9c732},
-        {"spars", 41, 7, .2, .25, .35, .3, 220, 0, 0x0b669be9},
+        {"default A3", 8, 2, .2, .25, .35, .3, 220, 0, 0xe317eb94},
+        {"6ths C6 restarts", 45, 5, .2, .25, .35, .3, 1046.5, 37, 0x9653e4d9},
+        {"spars", 41, 7, .2, .25, .35, .3, 220, 0, 0xda64f57d},
         {"organ 0, clstr", 3, 0, 0, .25, .35, .3, 330, 0, 0x317d9351},
-        {"organ 1, oct", 20, 6, 1, .25, .35, .3, 110, 0, 0xa1c67ec8},
-        {"breath+drift 1", 8, 2, .2, 1, 1, .3, 440, 0, 0x979f396e},
-        {"age 1, high", 30, 4, .5, .25, .35, 1, 2093, 23, 0x3cc27897},
+        {"organ 1, oct", 20, 6, 1, .25, .35, .3, 110, 0, 0x6f9dc3b4},
+        {"breath+drift 1", 8, 2, .2, 1, 1, .3, 440, 0, 0x64a866bb},
+        {"age 1, high", 30, 4, .5, .25, .35, 1, 2093, 23, 0x8487f423},
     };
     static Voice voice;
     static Shared shared;

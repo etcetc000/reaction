@@ -19,9 +19,6 @@ emit("#pragma once")
 emit("#include <opxy/audio.hpp>")
 emit("namespace reaction {")
 
-# Organ sine, read without interpolation (index = phase >> 20).
-arr("opxy::i16", "sine", [round(math.sin(2 * math.pi * i / 4096) * 0.84 * 32767) for i in range(4096)])
-
 # Interval ratios, unsigned Q28, index semitones + 12 (-12..+35).
 arr("opxy::u32", "ratio_q28", [round(2 ** (s / 12) * 2 ** 28) for s in range(-12, 36)], 6)
 

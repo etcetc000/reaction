@@ -11,6 +11,7 @@ struct Voice {
     opxy::u32 phase_a[max_notes];  // one accumulator per note
     opxy::u32 offset[max_notes];   // the second saw's phase lead; grows by the detune each block
     opxy::u32 inc_a[max_notes];    // per block
+    opxy::u32 organ_phase;         // the organ's sine, an octave below the root
     opxy::i32 ic1, ic2;                                // SVF integrators
     opxy::i32 benv, breath;                            // bite and breath envelopes, Q31
     opxy::i32 walk;                                    // drift random walk, Q31

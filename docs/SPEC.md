@@ -1,6 +1,6 @@
 # reaction — synth specification
 
-One key plays a whole dub-techno chord: detuned band-limited saws plus an organ partial, through a
+One key plays a whole dub-techno chord: detuned band-limited saws plus a sub-octave organ sine, through a
 biting resonant low-pass, with drift and early-90s PCM grit. Mono output. The OP-XY's stock amp
 envelope, track filter, LFO, sends and mixer follow the engine, so the engine makes only the raw stab.
 
@@ -19,7 +19,7 @@ Header titles are lowercase.
 | 0 | 1 / 1 | seed | enum 1..64 | 9 | voicing start (§3) |
 | 1 | 1 / 2 | bite | 0..1 | 0.60 | filter-envelope depth (§6) |
 | 2 | 1 / 3 | drift | 0..1 | 0.35 | detune + wander (§4) |
-| 3 | 1 / 4 | organ | 0..1 | 0.20 | saw ↔ organ partial (§5) |
+| 3 | 1 / 4 | organ | 0..1 | 0.20 | saw ↔ sub-octave organ sine (§5) |
 | 4 | 2 / 1 | field | enum clstr min3 maj3 4ths 5ths 6ths oct spars | maj3 | voicing spacing (§3) |
 | 5 | 2 / 2 | tone | exp 200..8000 Hz | 0.32 (≈650 Hz) | filter base cutoff (§6) |
 | 6 | 2 / 3 | age | 0..1 | 0.30 | decimation + bit loss (§7) |
@@ -84,9 +84,15 @@ swaps in the polyBLEP-corrected value (exact, since the mix only adds).
 
 ## 5. Organ layer and breath
 
-- Organ: `sine(phase_a[n] << 1)` — an octave-up sine read from the first saw's phase, so no extra state.
-  Mix per note: `saw × (1 − 0.6·organ) + organ_sine × organ·(1.4 − 0.6·organ)`: silent and skipped at 0,
-  0.26 at the default 0.2, 0.8 at full (2026-11-03; was 0.35·(0.3 + 2·organ), never off).
+- Organ (revision 9, 2026-11-05): **one** sine an octave below the played note (its own phase, `organ_phase`),
+  at the root tone's level (Breath included), computed (`osc_sine`: parabola + one correction, 3rd harmonic
+  about −55 dB). Saws × (1 − 0.6·organ); the sine × organ·(1.4 − 0.6·organ) × count × 0.485, so it is as loud
+  at every chord size as the old per-tone octave-up sines were on three tones: silent and skipped at 0.
+  It was an octave-up sine per tone read from a 4096-entry table; the table sat in the module's DDR and
+  missed the cache on nearly every read, ~2.2% of the block on the device (rd-008-cpu-run-1).
+- The saw pair's and the organ's 64-sample passes are their own functions (`saw_pass`, `sine_pass`), so
+  GCC makes them zero-overhead hardware loops; the polyBLEP wrap search divides by six shift-and-subtract
+  steps instead of `___udivsi3` (exact).
 - Sum notes and scale by `1/count` (table of five reciprocals).
 - Breath: LFSR white noise × envelope starting at `0.5 × breath` on `start()`, decaying with τ = 12 ms
   (per-sample Q31 coefficient 0.998112) *(ref 0.25, 12 ms)*.
