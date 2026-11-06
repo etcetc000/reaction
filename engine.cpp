@@ -112,14 +112,32 @@ __attribute__((noinline)) void sine_pass(i32* mix, u32 p, u32 inc, i32 gain) {
     }
 }
 
+// The canopy and the output stage over a block: SVF low-pass, ×3 make-up, cubic soft clip (unity for small
+// signals, peak exactly 0.25 FS, outputPeakQ31). Its own function so it is a hardware loop; the integrators
+// live in registers (written through the voice they would be reloaded every sample).
+__attribute__((noinline)) void filter_pass(const i32* mix, i32* output, i32& state1, i32& state2, i32 a1, i32 a2, i32 a3) {
+    i32 ic1 = state1, ic2 = state2;
+    for (unsigned i = 0; i < opxy::block_frames; ++i) {
+        const i32 x = (mix[i] * 18919) >> 3;  // level 1/√3: as loud as the old three-tone chord; 1.0 = 2^27
+        const i32 v3 = x - ic2;
+        const i32 v1 = multiply(a1, ic1) + multiply(a2, v3);
+        const i32 v2 = ic2 + multiply(a2, ic1) + multiply(a3, v3);
+        ic1 = 2 * v1 - ic1;
+        ic2 = 2 * v2 - ic2;
+        const i32 c = 6 * v2 > 0x2fffffff ? 0x2fffffff : 6 * v2 < -0x2fffffff ? -0x2fffffff : 6 * v2;
+        const i32 u = c * 2 + multiply(c, 0x55555555);
+        output[i] = multiply(u - multiply(multiply(u, u), multiply(u, 0x2aaaaaab)), 0x30000000);
+    }
+    state1 = ic1;
+    state2 = ic2;
+}
+
 inline u16 step(u16 s) { return static_cast<u16>((s >> 1) ^ (-(s & 1u) & 0xb400u)); }
 
 inline i32 clamp(i32 x, i32 limit) { return x > limit ? limit : x < -limit ? -limit : x; }
 
 // The strike's bite: the filter envelope's depth, fixed at the old Bite control's 0.6.
 const i32 kBite = 1288490189;
-// The voice's level into the filter: a single saw pair sits as loud as the old three-tone chord (1/√3).
-const i32 kLevel = 18919;
 // The root sine against the saw pair: 0.84 · √3/3 (as loud as the old per-tone octave sines on a chord).
 const i32 kRootLevel = 15892;
 
@@ -246,24 +264,6 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     const i32 a3 = c[2] + multiply(c[5] - c[2], frac);
     v.benv = multiply(v.benv, bite_decay);
 
-    // Voice fields in locals for the loop: written through `v` they'd be reloaded and stored every
-    // sample (the compiler can't prove `output` doesn't alias the voice).
-    i32 ic1 = v.ic1, ic2 = v.ic2;
-    for (unsigned i = 0; i < opxy::block_frames; ++i) {
-        // Voice sum at 1.0 = 2^27, leaving the resonant integrators headroom.
-        const i32 x = (mix[i] * kLevel) >> 3;
-        const i32 v3 = x - ic2;
-        const i32 v1 = multiply(a1, ic1) + multiply(a2, v3);
-        const i32 v2 = ic2 + multiply(a2, ic1) + multiply(a3, v3);
-        ic1 = 2 * v1 - ic1;
-        ic2 = 2 * v2 - ic2;
-        // ×3 make-up gain, then a cubic soft clip: unity for small signals, peak exactly 0.25 FS
-        // (outputPeakQ31).
-        const i32 cl = clamp(v2 * 6, 0x2fffffff);
-        const i32 u = cl * 2 + multiply(cl, 0x55555555);
-        output[i] = multiply(u - multiply(multiply(u, u), multiply(u, 0x2aaaaaab)), 0x30000000);
-    }
-    v.ic1 = ic1;
-    v.ic2 = ic2;
+    filter_pass(mix, output, v.ic1, v.ic2, a1, a2, a3);
 }
 }
