@@ -3,6 +3,8 @@
 
 namespace reaction {
 const unsigned living_cells = 16;  // the voice's living filter: a Gray-Scott ring
+// The strike's bite: the filter envelope's depth (the old Bite control's 0.6), Q31; the screen's flash too.
+const opxy::i32 bite_q31 = 1288490189;
 // Smoothed controls, in definition order: canopy, diffuse, root, feed.
 enum Smoothed { s_canopy, s_diffuse, s_root, s_feed, smoothed_count };
 

@@ -136,8 +136,6 @@ inline u16 step(u16 s) { return static_cast<u16>((s >> 1) ^ (-(s & 1u) & 0xb400u
 
 inline i32 clamp(i32 x, i32 limit) { return x > limit ? limit : x < -limit ? -limit : x; }
 
-// The strike's bite: the filter envelope's depth, fixed at the old Bite control's 0.6.
-const i32 kBite = 1288490189;
 // The root sine against the saw pair: 0.84 · √3/3 (as loud as the old per-tone octave sines on a chord).
 const i32 kRootLevel = 15892;
 
@@ -250,7 +248,7 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     // Canopy: the cutoff, in Q16 octaves: canopy × (1 + 6.5·bite·env) × 50% key tracking, plus up to
     // one octave where the living ring's spots open gaps (Feed).
     grow(v, v.smooth[s_feed]);
-    const i32 bite_amount = multiply(kBite, v.benv);
+    const i32 bite_amount = multiply(bite_q31, v.benv);
     i32 octaves = log2_200_q16 + multiply(v.smooth[s_canopy], log2_40_q16)
                 + log2_q16(65536u + static_cast<u32>(multiply(bite_amount, 425984))) - (16 << 16)
                 + ((log2_q16(root ? root : 1u) + log2_fs_minus_32_q16 - log2_middle_c_q16) >> 1)

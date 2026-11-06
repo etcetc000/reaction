@@ -26,7 +26,7 @@ struct DisplayState {
     opxy::i32 wander_x, wander_y;   // diffuse, Q8 dots
     opxy::u16 lfsr;
     opxy::u16 col_q8[dots_x], row_q8[dots_y];       // each dot column's / row's centre, Q8 cells
-    opxy::u8 drawn[dot_count];                      // level each dot shows now: 0 hidden .. 5
+    opxy::u8 drawn[dot_count];                      // level each dot shows now: 0 hidden .. 15
     opxy::i16 u[2][field_max], v[2][field_max];
 };
 }

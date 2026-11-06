@@ -1,4 +1,5 @@
 #include "display.h"
+#include "core.h"  // bite_q31, shared with the voice
 
 // Reaction's screen: one halftone of a Gray-Scott colony under the stock header. Each stab seeds a
 // spot and three satellites around the field's centre; Root adds an inner ring; Canopy sets the
@@ -177,8 +178,8 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
     const bool held = in.held_notes > 0 && in.held_notes <= 128;
     if (in.note_on_serial != s.serial) {
         s.serial = in.note_on_serial;
-        strike(s, in, 25559);              // 0.45 + 0.55·bite, the voice's fixed 0.6
-        s.flash = in.reduced_motion ? 0 : 19661;
+        strike(s, in, 14746 + (((bite_q31 >> 16) * 18021) >> 15));  // 0.45 + 0.55·bite, the voice's
+        s.flash = in.reduced_motion ? 0 : bite_q31 >> 16;
         s.phase = 1;
         s.awake = 1536;
     }
