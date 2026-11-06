@@ -2,8 +2,6 @@
 #include "tables.h"
 #include <opxy/q31.hpp>
 
-static_assert(reaction::max_notes == reaction::voicing_stride, "voice arrays fit the voicing table");
-
 namespace reaction {
 using opxy::i16;
 using opxy::i32;
@@ -44,10 +42,6 @@ inline i32 log2_q16(u32 v) {
 // 1 + cents·ln2/1200 in Q28 from Q8 cents; first order, 0.07 cent error at 16 cents.
 inline u32 cents_ratio_q28(i32 cents_q8) {
     return static_cast<u32>((1 << 28) + ((cents_q8 * 155054) >> 8));
-}
-
-inline u32 enum_index(i32 q31, u32 count) {
-    return q31 < 0 ? 0 : ((static_cast<u32>(q31) >> 16) * count) >> 15;
 }
 
 // Reciprocal for polyBLEP: ((p >> 8) * r) >> 16 = p / inc in Q15.
@@ -122,74 +116,65 @@ inline u16 step(u16 s) { return static_cast<u16>((s >> 1) ^ (-(s & 1u) & 0xb400u
 
 inline i32 clamp(i32 x, i32 limit) { return x > limit ? limit : x < -limit ? -limit : x; }
 
+// The strike's bite: the filter envelope's depth, fixed at the old Bite control's 0.6.
+const i32 kBite = 1288490189;
+// The voice's level into the filter: a single saw pair sits as loud as the old three-tone chord (1/√3).
+const i32 kLevel = 18919;
+// The root sine against the saw pair: 0.84 · √3/3 (as loud as the old per-tone octave sines on a chord).
+const i32 kRootLevel = 15892;
+
 // Callbacks run serially per voice; owner is a stable nonzero voice ID.
 inline void start(Voice& v, Shared&, u32 owner) {
-    // Staggered phases: ten aligned saws would click.
-    for (unsigned n = 0; n < max_notes; ++n) {
-        v.phase_a[n] = n * 0x33333333u + 0x10000000u;
-        v.offset[n] = (n + 1) * 0x9e3779b9u;
-    }
-    v.ic1 = v.ic2 = v.held = 0;
-    v.hold_count = 0;
-    v.benv = v.breath = opxy::q31::maximum;
-    for (unsigned c = 0; c < ring_cells; ++c) { v.ring_u[c] = 32767; v.ring_v[c] = 0; }  // every tone present at the strike
-    v.ring_tick = 0;
+    v.phase = 0x10000000u;
+    v.offset = 0x9e3779b9u;
+    v.ic1 = v.ic2 = 0;
+    v.benv = opxy::q31::maximum;
+    for (unsigned c = 0; c < living_cells; ++c) { v.cell_u[c] = 32767; v.cell_v[c] = 0; }  // a bare canopy at the strike
+    v.living = 0;
+    v.cell_tick = 0;
     if (!v.lfsr) v.lfsr = static_cast<u16>((0xace1u ^ owner) | 1u);
 }
 
-// The interval of a chord note above the root, 0..11 (semis span -12..35; no divide).
-inline u32 interval(i32 semi) {
-    u32 x = static_cast<u32>(semi + 24);
-    while (x >= 12) x -= 12;
-    return x;
-}
-
-// Living chord (Breath): a 48-cell Gray-Scott ring, four cells per interval above the root.
-// Chord tones re-seed now and then; a spot eats its cells' substrate u, and that tone fades
-// until the spot dies. F .035, k .062, Du .2, Dv .1, stepped every other block: each tone is
-// present ~85-95% of the time and breathes out ~0.3 times a second (numpy prototype).
-inline void breathe(Voice& v, const i16* semis, u32 count, i32 breath) {
-    if (++v.ring_tick & 1) return;
-    // Re-seed each chord tone at (0.1 + 0.4·breath) a second: 65536 × rate × 2 / 689 per step.
-    const i32 chance = 19 + ((76 * (breath >> 16)) >> 15);
-    for (u32 n = 0; n < count; ++n) {
+// The living filter (Feed): a 16-cell Gray-Scott ring (F .035, k .062, Du .2, Dv .1), stepped every
+// fourth block. Spots seeded at random (up to about one a second at full Feed) grow, wander, split and
+// die; their activity in the first eight cells, glided, opens gaps in the canopy.
+inline void grow(Voice& v, i32 feed) {
+    if (++v.cell_tick & 3) return;
+    v.lfsr = step(v.lfsr);
+    if (v.lfsr < static_cast<u16>((381 * (feed >> 16)) >> 15)) {  // 65536 / 172 steps a second
         v.lfsr = step(v.lfsr);
-        if (v.lfsr >= chance) continue;
-        const u32 c = interval(semis[n]) * 4;
-        for (u32 j = c + 1; j < c + 3; ++j) {
-            if (v.ring_v[j] < 26214) v.ring_v[j] = 26214;
-            if (v.ring_u[j] > 13107) v.ring_u[j] = 13107;
-        }
+        const u32 c = v.lfsr & (living_cells - 1), d = (c + 1) & (living_cells - 1);
+        v.cell_v[c] = v.cell_v[d] = 26214;
+        if (v.cell_u[c] > 13107) v.cell_u[c] = 13107;
+        if (v.cell_u[d] > 13107) v.cell_u[d] = 13107;
     }
     // One Euler step in place around the ring, keeping each cell's old value for its neighbour.
     const i32 F = 1147, Fk = 1147 + 2032, Du = 6554, Dv = 3277;
-    const i32 first_u = v.ring_u[0], first_v = v.ring_v[0];
-    i32 left_u = v.ring_u[ring_cells - 1], left_v = v.ring_v[ring_cells - 1];
-    for (u32 c = 0; c < ring_cells; ++c) {
-        const i32 cu = v.ring_u[c], cv = v.ring_v[c];
-        const i32 ru = c + 1 < ring_cells ? v.ring_u[c + 1] : first_u;
-        const i32 rv = c + 1 < ring_cells ? v.ring_v[c + 1] : first_v;
+    const i32 first_u = v.cell_u[0], first_v = v.cell_v[0];
+    i32 left_u = v.cell_u[living_cells - 1], left_v = v.cell_v[living_cells - 1];
+    for (u32 c = 0; c < living_cells; ++c) {
+        const i32 cu = v.cell_u[c], cv = v.cell_v[c];
+        const i32 ru = c + 1 < living_cells ? v.cell_u[c + 1] : first_u;
+        const i32 rv = c + 1 < living_cells ? v.cell_v[c + 1] : first_v;
         const i32 uvv = (((cu * cv) >> 15) * cv) >> 15;
         const i32 nu = cu + ((Du * (left_u + ru - 2 * cu)) >> 15) - uvv + ((F * (32768 - cu)) >> 15);
         const i32 nv = cv + ((Dv * (left_v + rv - 2 * cv)) >> 15) + uvv - ((Fk * cv) >> 15);
-        v.ring_u[c] = static_cast<i16>(nu < 0 ? 0 : nu > 32767 ? 32767 : nu);
-        v.ring_v[c] = static_cast<i16>(nv < 0 ? 0 : nv > 32767 ? 32767 : nv);
+        v.cell_u[c] = static_cast<i16>(nu < 0 ? 0 : nu > 32767 ? 32767 : nu);
+        v.cell_v[c] = static_cast<i16>(nv < 0 ? 0 : nv > 32767 ? 32767 : nv);
         left_u = cu;
         left_v = cv;
     }
-}
-
-// A note's level, Q15 (32768 = full): its cells' substrate, as deep as Breath asks.
-inline i32 tone_level(const Voice& v, i32 semi, i32 breath_q15) {
-    const u32 c = interval(semi) * 4;
-    const i32 u = (v.ring_u[c] + v.ring_u[c + 1] + v.ring_u[c + 2] + v.ring_u[c + 3]) >> 2;
-    return 32768 - ((breath_q15 * (32768 - u)) >> 15);
+    i32 sum = 0;
+    for (u32 c = 0; c < 8; ++c) sum += v.cell_v[c];
+    const i32 active = (sum >> 3) * 3;
+    v.living += ((active > 32767 ? 32767 : active) - v.living) >> 3;
 }
 
 inline void initialize(Voice& v, Shared& shared, u32 owner) {
     v.walk = 0;
     v.primed = 0;
     v.lfsr = 0;
+    v.root_phase = 0;
     start(v, shared, owner);
 }
 
@@ -197,83 +182,61 @@ inline void destroy(Voice&, Shared&, u32) {}
 
 inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters parameters,
                    opxy::Pitch pitch) {
-    const i32 targets[smoothed_count] = {parameters[1], parameters[5], parameters[2],
-                                         parameters[3], parameters[6], parameters[7]};
     for (unsigned k = 0; k < smoothed_count; ++k) {
-        const i32 t = targets[k] < 0 ? 0 : targets[k];
+        const i32 t = parameters[k] < 0 ? 0 : parameters[k];
         v.smooth[k] = v.primed ? v.smooth[k] + ((t - v.smooth[k]) >> 2) : t;
     }
     v.primed = 1;
 
-    const u32 shape = enum_index(parameters[0], 64) * 8 + enum_index(parameters[4], 8);  // seed * 8 + field
-    const u32 count = note_count[shape];
-    const i16* semis = semis_flat + shape * voicing_stride;
-
-    // Drift: a detune spread plus a slow wander shared by every saw.
+    // Diffuse: the pair's detune spread plus a slow wander.
     v.lfsr = step(v.lfsr);
     v.walk += multiply(static_cast<i32>(static_cast<i16>(v.lfsr)) * 32768 - v.walk, walk_coef);
-    const i32 drift = v.smooth[s_drift];
+    const i32 diffuse = v.smooth[s_diffuse];
     const i32 wander = clamp(v.walk, (1 << 26) - 1) * 32;
-    const i32 spread_q8 = 512 + multiply(drift, 13 * 256);
-    const i32 wobble_q8 = multiply(multiply(wander, drift), 358);  // ±1.4 cents
-    const u32 det_a = cents_ratio_q28(wobble_q8 - spread_q8);
-    const u32 det_b = cents_ratio_q28(wobble_q8 + spread_q8);
-
+    const i32 spread_q8 = 512 + multiply(diffuse, 13 * 256);
+    const i32 wobble_q8 = multiply(multiply(wander, diffuse), 358);  // ±1.4 cents
     const u32 root = pitch[0];
-    for (u32 n = 0; n < count; ++n) {
-        const u32 base = mul_u32_q28(root, ratio_q28[semis[n] + 12]);
-        v.inc_a[n] = mul_u32_q28(base, det_a);
-        // The second saw is the first one, offset: the offset grows by the detune's whole block of
-        // phase each block, so the pair beats as a detuned pair from one accumulator.
-        v.offset[n] += (mul_u32_q28(base, det_b) - v.inc_a[n]) * opxy::block_frames;
+    const u32 ia = mul_u32_q28(root, cents_ratio_q28(wobble_q8 - spread_q8));
+    // The second saw is the first one, offset: the offset grows by the detune's whole block of phase
+    // each block, so the pair beats as a detuned pair from one accumulator.
+    v.offset += (mul_u32_q28(root, cents_ratio_q28(wobble_q8 + spread_q8)) - ia) * opxy::block_frames;
+
+    // Root: saw pair × (1 − 0.6·root); a sine an octave below × root·(1.4 − 0.6·root): silent (and
+    // skipped) at 0, 0.26 at the default 0.2, 0.8 at full.
+    const i32 rt = v.smooth[s_root];
+    const i32 saw_gain = (opxy::q31::maximum - multiply(rt, 0x4ccccccd)) >> 17;
+    const i32 root_gain = ((multiply(rt, 0x5999999a - multiply(rt, 0x26666666)) >> 15) * kRootLevel) >> 15;
+
+    // The saw pair: plain ramps, branch-free; then the few samples around each wrap get their polyBLEP
+    // (the mix only adds, so replacing a sample's plain sum with saw()'s is exact).
+    i32* const mix = v.mix;
+    for (unsigned i = 0; i < opxy::block_frames; ++i) mix[i] = 0;
+    const u32 pa0 = v.phase, pb0 = pa0 + v.offset, ra = blep_reciprocal(ia);
+    saw_pass(mix, pa0, v.offset, ia, saw_gain);
+    v.phase = pa0 + ia * opxy::block_frames;
+    const auto fix = [&](u32 i) {
+        const u32 a = pa0 + i * ia, b = pb0 + i * ia;
+        mix[i] += (((saw(a, ia, ra) + saw(b, ia, ra)) * saw_gain) >> 15) - (((ramp(a) + ramp(b)) * saw_gain) >> 15);
+    };
+    wraps(pa0, ia, fix);
+    wraps(pb0, ia, [&](u32 i) {
+        const u32 a = pa0 + i * ia;
+        if (!(a < ia || 0u - a < ia)) fix(i);  // saw a's own pass already fixed it
+    });
+    if (root_gain) {
+        const u32 io = root >> 1;  // one octave below the played note, undetuned
+        sine_pass(mix, v.root_phase, io, root_gain);
+        v.root_phase += io * opxy::block_frames;
     }
 
-    // Saw pair × (1 − 0.6·organ); one sine an octave below the played note × organ·(1.4 − 0.6·organ):
-    // silent (and skipped) at 0, 0.26 at the default 0.2, 0.8 at full.
-    const i32 organ = v.smooth[s_organ];
-    const i32 saw_gain_q14 = (opxy::q31::maximum - multiply(organ, 0x4ccccccd)) >> 17;
-    const i32 organ_gain_q15 = multiply(organ, 0x5999999a - multiply(organ, 0x26666666)) >> 15;
-    breathe(v, semis, count, v.smooth[s_breath]);
-    const i32 breath_q15 = v.smooth[s_breath] >> 16;
-    for (unsigned i = 0; i < opxy::block_frames; ++i) v.mix[i] = 0;
-    for (u32 n = 0; n < count; ++n) {
-        const i32 level = tone_level(v, semis[n], breath_q15);
-        const i32 saw_gain = (saw_gain_q14 * level) >> 15;
-        u32 pa = v.phase_a[n];
-        const u32 off = v.offset[n], ia = v.inc_a[n];
-        const u32 ra = blep_reciprocal(ia);
-        // The plain ramps, branch-free; then the few samples around each wrap get their polyBLEP:
-        // the mix only adds, so replacing a sample's plain sum with saw()'s is exact.
-        i32* const mix = v.mix;
-        saw_pass(mix, pa, off, ia, saw_gain);
-        pa += ia * opxy::block_frames;
-        const u32 pa0 = v.phase_a[n], pb0 = pa0 + off;
-        const auto fix = [&](u32 i) {
-            const u32 a = pa0 + i * ia, b = pb0 + i * ia;
-            mix[i] += (((saw(a, ia, ra) + saw(b, ia, ra)) * saw_gain) >> 15) - (((ramp(a) + ramp(b)) * saw_gain) >> 15);
-        };
-        wraps(pa0, ia, fix);
-        wraps(pb0, ia, [&](u32 i) {
-            const u32 a = pa0 + i * ia;
-            if (!(a < ia || 0u - a < ia)) fix(i);  // saw a's own pass already fixed it
-        });
-        v.phase_a[n] = pa;
-    }
-    // The organ: one sine an octave below the played note, at the root's level (Breath included).
-    // × count × 0.485 cancels the mix's 1/count: as loud at every chord size as the old per-tone
-    // octave sines were on three tones (0.84 · √3/3).
-    if (organ_gain_q15) {
-        const i32 g = (((organ_gain_q15 * tone_level(v, 0, breath_q15)) >> 15) * static_cast<i32>(count) * 15892) >> 15;
-        const u32 io = mul_u32_q28(root, det_a) >> 1;
-        sine_pass(v.mix, v.organ_phase, io, g);
-        v.organ_phase += io * opxy::block_frames;
-    }
-
-    // Bite filter cutoff in Q16 octaves: tone × (1 + 6.5·bite·env) × 50% key tracking.
-    const i32 bite_amount = multiply(v.smooth[s_bite], v.benv);
-    i32 octaves = log2_200_q16 + multiply(v.smooth[s_tone], log2_40_q16)
+    // Canopy: the cutoff, in Q16 octaves: canopy × (1 + 6.5·bite·env) × 50% key tracking, plus up to
+    // one octave where the living ring's spots open gaps (Feed).
+    grow(v, v.smooth[s_feed]);
+    const i32 bite_amount = multiply(kBite, v.benv);
+    i32 octaves = log2_200_q16 + multiply(v.smooth[s_canopy], log2_40_q16)
                 + log2_q16(65536u + static_cast<u32>(multiply(bite_amount, 425984))) - (16 << 16)
-                + ((log2_q16(root ? root : 1u) + log2_fs_minus_32_q16 - log2_middle_c_q16) >> 1);
+                + ((log2_q16(root ? root : 1u) + log2_fs_minus_32_q16 - log2_middle_c_q16) >> 1)
+                + ((((v.smooth[s_feed] >> 16) * v.living) >> 15) << 1);
     octaves = octaves < svf_l0_q16 ? svf_l0_q16 : octaves >= svf_l1_q16 ? svf_l1_q16 - 1 : octaves;
     const u32 at = static_cast<u32>(octaves - svf_l0_q16);
     const i32* c = svf_q31 + (at >> 11) * 3;
@@ -283,48 +246,24 @@ inline void render(Voice& v, Shared&, u32, opxy::Output output, opxy::Parameters
     const i32 a3 = c[2] + multiply(c[5] - c[2], frac);
     v.benv = multiply(v.benv, bite_decay);
 
-    // Age: sample-and-hold 1..3, low-bit loss blended 30% → 100%.
-    const i32 age = v.smooth[s_age];
-    const u16 hold = static_cast<u16>(1 + ((static_cast<u32>(age >> 16) * 3) >> 15));
-    const u32 bits = (static_cast<u32>(age >> 16) * 6) >> 15;
-    const i32 mask = static_cast<i32>(~((1u << (16 + bits)) - 1u));
-    const i32 blend = 0x26666666 + (age > 0x40000000 ? multiply(age - 0x40000000, 0x5999999a) * 2 : 0);
-
-    const i32 recip = reciprocal_q15[count];
-    const i32 breath_amount = v.smooth[s_breath] >> 1;
     // Voice fields in locals for the loop: written through `v` they'd be reloaded and stored every
     // sample (the compiler can't prove `output` doesn't alias the voice).
-    i32 ic1 = v.ic1, ic2 = v.ic2, breath = v.breath, held = v.held;
-    u16 lfsr = v.lfsr, hold_count = v.hold_count;
-    const i32* const mix = v.mix;
+    i32 ic1 = v.ic1, ic2 = v.ic2;
     for (unsigned i = 0; i < opxy::block_frames; ++i) {
         // Voice sum at 1.0 = 2^27, leaving the resonant integrators headroom.
-        lfsr = step(lfsr);
-        const i32 noise = multiply(breath, multiply(breath_amount, static_cast<i32>(static_cast<i16>(lfsr)) * 65536)) >> 4;
-        breath = multiply(breath, breath_decay);
-        const i32 x = ((mix[i] * recip) >> 3) + noise;
-
+        const i32 x = (mix[i] * kLevel) >> 3;
         const i32 v3 = x - ic2;
         const i32 v1 = multiply(a1, ic1) + multiply(a2, v3);
         const i32 v2 = ic2 + multiply(a2, ic1) + multiply(a3, v3);
         ic1 = 2 * v1 - ic1;
         ic2 = 2 * v2 - ic2;
-
-        if (hold_count == 0) { held = v2 * 6; hold_count = hold; }  // ×3 make-up gain into the soft clip
-        --hold_count;
-        i32 s = held;
-        s += multiply((s & mask) - s, blend);
-
-        // Cubic soft clip: unity for small signals, peak exactly 0.25 FS (outputPeakQ31).
-        const i32 cl = clamp(s, 0x2fffffff);
+        // ×3 make-up gain, then a cubic soft clip: unity for small signals, peak exactly 0.25 FS
+        // (outputPeakQ31).
+        const i32 cl = clamp(v2 * 6, 0x2fffffff);
         const i32 u = cl * 2 + multiply(cl, 0x55555555);
         output[i] = multiply(u - multiply(multiply(u, u), multiply(u, 0x2aaaaaab)), 0x30000000);
     }
     v.ic1 = ic1;
     v.ic2 = ic2;
-    v.breath = breath;
-    v.held = held;
-    v.lfsr = lfsr;
-    v.hold_count = hold_count;
 }
 }

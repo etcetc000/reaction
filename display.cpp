@@ -1,11 +1,11 @@
 #include "display.h"
-#include "tables.h"
 
-// Reaction's screen: one halftone of a Gray-Scott colony and nothing else. Each stab seeds spots
-// where its chord tones fall on a circle; Tone sets the pattern's scale; Breath's living chord
-// starves each tone's patch while held; Age posterises and blocks the dots. Sixteen dot sizes and
-// bilinear sampling, as the concept page. The field grows while notes sound (and 1.5 s after),
-// dissolves back to the chord's seed spots, then freezes; at most 16 dots redraw a frame.
+// Reaction's screen: one halftone of a Gray-Scott colony under the stock header. Each stab seeds a
+// spot and three satellites around the field's centre; Root adds an inner ring; Canopy sets the
+// pattern's scale; Diffuse makes the seeds wander; Feed spawns new spots while held, as the voice's
+// living filter. Sixteen dot sizes and bilinear sampling, as the concept page. The field grows while
+// notes sound (and 1.5 s after), dissolves back to the seed spots, then freezes; at most 16 dots
+// redraw a frame.
 namespace reaction {
 namespace screen {
 using opxy::i32;
@@ -23,22 +23,8 @@ const i32 left_q10 = 9830, top_q10 = 50381;  // 9 rows centred in y 38..214
 // (up to 27 px, the diagonal pitch, so dense colony joins into unbroken lines), greys 6..10.
 const i32 level_scale[16] = {unit, 508, 610, 712, 815, 917, 1020, 1122, 1225, 1327, 1429, 1532, 1634, 1737, 1840, 1942};
 const u32 level_shade[16] = {0, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10};
-const char* const field_names[8] = {"clstr", "min3", "maj3", "4ths", "5ths", "6ths", "oct", "spars"};
-const char* const titles[8] = {"seed", "bite", "drift", "organ", "field", "tone", "age", "breath"};
-// Age's posterising, as the concept: 16 - 13·age levels (3..16), each row a level 0..15's nearest.
-const opxy::u8 posterise[14][16] = {
-    {0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8, 15, 15, 15, 15}, {0, 0, 0, 5, 5, 5, 5, 5, 10, 10, 10, 10, 10, 15, 15, 15},
-    {0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 11, 11, 11, 11, 15, 15}, {0, 0, 3, 3, 3, 6, 6, 6, 9, 9, 9, 12, 12, 12, 15, 15},
-    {0, 0, 2, 2, 5, 5, 5, 8, 8, 10, 10, 10, 12, 12, 15, 15}, {0, 0, 2, 2, 4, 4, 6, 6, 9, 9, 11, 11, 13, 13, 15, 15},
-    {0, 2, 2, 4, 4, 6, 6, 8, 8, 9, 9, 11, 11, 13, 13, 15}, {0, 2, 2, 3, 3, 5, 7, 7, 8, 8, 10, 12, 12, 13, 13, 15},
-    {0, 2, 2, 3, 4, 4, 6, 8, 8, 9, 10, 10, 12, 14, 14, 15}, {0, 1, 1, 3, 4, 5, 5, 7, 8, 10, 10, 11, 12, 14, 14, 15},
-    {0, 1, 2, 2, 4, 5, 6, 8, 8, 9, 10, 11, 12, 12, 14, 15}, {0, 1, 2, 3, 3, 5, 6, 7, 8, 9, 10, 12, 12, 13, 14, 15},
-    {0, 1, 2, 3, 4, 5, 6, 8, 8, 9, 10, 11, 12, 13, 14, 15}, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}};
-
-inline u32 choice(i32 q31, u32 count) { return q31 < 0 ? 0 : ((static_cast<u32>(q31) >> 16) * count) >> 15; }
 inline i32 amount15(i32 q31) { return q31 < 0 ? 0 : q31 >> 16; }
 inline opxy::u16 step(opxy::u16 s) { return static_cast<opxy::u16>((s >> 1) ^ (-(s & 1u) & 0xb400u)); }
-inline u32 interval(i32 semi) { u32 x = static_cast<u32>(semi + 24); while (x >= 12) x -= 12; return x; }
 inline i32 clip15(i32 x) { return x < 0 ? 0 : x > 32767 ? 32767 : x; }
 
 // Simulation size for a scale in quarters (6..12): 25z x 9z cells.
@@ -91,7 +77,7 @@ inline void seed(DisplayState& s, i32 dx, i32 dy, i32 radius, i32 amount) {
     s.settled = 0;
 }
 
-// One Gray-Scott step, Du .2 / Dv .1, Neumann edges. F about .035 (Drift jitters it, as the
+// One Gray-Scott step, Du .2 / Dv .1, Neumann edges. F about .035 (Diffuse jitters it, as the
 // concept) holds spots at ~20-35% of the field (.04 carpeted it); k .062 grows, higher dissolves.
 inline void grow(DisplayState& s, i32 F, i32 k) {
     const i32 Fk = F + k, Du = 6554, Dv = 3277;
@@ -116,35 +102,31 @@ inline void grow(DisplayState& s, i32 F, i32 k) {
     s.settled = 0;
 }
 
-// Where a chord note seeds, Q8 dots: on a circle around the field's centre, stretched to its width.
-// Field's spacing sets the circle (clusters tight, octaves wide); notes past the octave ring outside.
-inline void place_note(const DisplayState& s, i32 semi, u32 field, i32 scale_q10, i32& x, i32& y) {
-    const i32 radius = 533 + static_cast<i32>(field) * 48 + (semi > 12 ? 200 : 0);
-    i32 tenths = static_cast<i32>(interval(semi)) * 300 + 2700;  // the root at the top
-    if (tenths >= 3600) tenths -= 3600;
+// A seed's position, Q8 dots: `step` thirds of a turn around the field's centre (0 at the top),
+// `radius` Q8 dots, stretched to the field's width.
+inline void place(const DisplayState& s, i32 step, i32 radius, i32& x, i32& y) {
+    const i32 tenths = 2700 + step * 1200 >= 3600 ? 2700 + step * 1200 - 3600 : 2700 + step * 1200;
     const i32 cosine_at = tenths + 900 >= 3600 ? tenths - 2700 : tenths + 900;
-    const i32 r = (radius * scale_q10) >> 10;
-    x = 3200 + ((opxy::draw::sine(cosine_at) * r * 2) >> 10) + s.wander_x;  // centre 12.5, 4.5 dots
-    y = 1152 + ((opxy::draw::sine(tenths) * r * 7) >> 13) + s.wander_y;
+    x = 3200 + ((opxy::draw::sine(cosine_at) * radius * 2) >> 10) + s.wander_x;  // centre 12.5, 4.5 dots
+    y = 1152 + ((opxy::draw::sine(tenths) * radius * 7) >> 13) + s.wander_y;
 }
 
-// The chord's seeds: a strike, or the rest shape when the seed or field changes.
+// The strike's seeds: the note at the centre, three satellites around it (more blobs to meet and join
+// into mazes), Root's inner ring, and a speckle that Feed thickens.
 inline void strike(DisplayState& s, const opxy::draw::Input& in, i32 strength) {
-    const u32 shape = choice(in.slots[0], 64) * 8 + choice(in.slots[4], 8);
-    const opxy::i16* semis = semis_flat + shape * voicing_stride;
-    const i32 organ = amount15(in.slots[3]), breath = amount15(in.slots[7]);
-    for (u32 n = 0; n < note_count[shape]; ++n) {
+    const i32 root = amount15(in.slots[2]), feed = amount15(in.slots[3]);
+    seed(s, 3200 + s.wander_x, 1152 + s.wander_y, 384, strength);
+    for (i32 k = 0; k < 3; ++k) {
         i32 x, y;
-        place_note(s, semis[n], shape & 7, unit, x, y);
-        seed(s, x, y, semis[n] < 0 ? 384 : 256, strength);  // a note below the root seeds larger
-        // A satellite half a dot outward and across: more blobs to meet and join into mazes.
+        place(s, k, 640, x, y);
+        seed(s, x, y, 256, strength);
         seed(s, x + ((x - 3200) >> 2) + 96, y + ((y - 1152) >> 2) - 64, 154, strength >> 1);
-        if (organ > 1638) {
-            place_note(s, semis[n], shape & 7, unit / 2, x, y);
-            seed(s, x, y, 154, (organ * 4) / 5);
+        if (root > 1638) {
+            place(s, k, 320, x, y);
+            seed(s, x, y, 154, (root * 4) / 5);
         }
     }
-    for (i32 k = 0; k < kSpeckle + ((breath * 40) >> 15); ++k) {  // speckle on each strike; Breath adds more
+    for (i32 k = 0; k < kSpeckle + ((feed * 40) >> 15); ++k) {
         s.lfsr = step(s.lfsr);
         const i32 x = static_cast<i32>((static_cast<u32>(s.lfsr) * (dots_x * 256)) >> 16);
         s.lfsr = step(s.lfsr);
@@ -152,31 +134,8 @@ inline void strike(DisplayState& s, const opxy::draw::Input& in, i32 strength) {
     }
 }
 
-// The living chord, as the engine's ring (same model, its own random draws): each tone's level.
-inline void breathe(DisplayState& s, const opxy::i16* semis, u32 count, i32 breath) {
-    const i32 chance = 19 + ((76 * breath) >> 15);
-    for (u32 n = 0; n < count; ++n) {
-        s.lfsr = step(s.lfsr);
-        if (s.lfsr >= chance) continue;
-        const u32 c = interval(semis[n]) * 4;
-        for (u32 j = c + 1; j < c + 3; ++j) { if (s.ring_v[j] < 26214) s.ring_v[j] = 26214; if (s.ring_u[j] > 13107) s.ring_u[j] = 13107; }
-    }
-    const i32 F = 1147, Fk = 1147 + 2032, Du = 6554, Dv = 3277;
-    const i32 first_u = s.ring_u[0], first_v = s.ring_v[0];
-    i32 left_u = s.ring_u[47], left_v = s.ring_v[47];
-    for (u32 c = 0; c < 48; ++c) {
-        const i32 cu = s.ring_u[c], cv = s.ring_v[c];
-        const i32 ru = c < 47 ? s.ring_u[c + 1] : first_u, rv = c < 47 ? s.ring_v[c + 1] : first_v;
-        const i32 uvv = (((cu * cv) >> 15) * cv) >> 15;
-        s.ring_u[c] = static_cast<opxy::i16>(clip15(cu + ((Du * (left_u + ru - 2 * cu)) >> 15) - uvv + ((F * (32768 - cu)) >> 15)));
-        s.ring_v[c] = static_cast<opxy::i16>(clip15(cv + ((Dv * (left_v + rv - 2 * cv)) >> 15) + uvv - ((Fk * cv) >> 15)));
-        left_u = cu;
-        left_v = cv;
-    }
-}
-
-// A dot's level 0..15: the field bilinearly sampled at its centre, the strike's flash, Age's levels.
-inline u32 target(const DisplayState& s, u32 i, u32 j, i32 flash, u32 levels) {
+// A dot's level 0..15: the field bilinearly sampled at its centre, and the strike's flash.
+inline u32 target(const DisplayState& s, u32 i, u32 j, i32 flash) {
     const opxy::i16* v = s.v[s.side];
     const u32 qx = s.col_q8[i], qy = s.row_q8[j];
     const u32 x0 = qx >> 8, y0 = qy >> 8;
@@ -186,103 +145,63 @@ inline u32 target(const DisplayState& s, u32 i, u32 j, i32 flash, u32 levels) {
     const i32 bottom = (v[y1 * s.nx + x0] * (256 - fx) + v[y1 * s.nx + x1] * fx) >> 8;
     const i32 mean = (top * (256 - fy) + bottom * fy) >> 8;
     i32 c = (mean * kGain) >> 4;  // a grown spot's core reads as full; the channels between stay dark
-    c += (c * flash) >> 15;          // bite: the strike flashes brighter
-    return posterise[levels - 3][(clip15(c) * 15 + 16384) >> 15];
+    c += (c * flash) >> 15;          // the strike flashes brighter
+    return static_cast<u32>((clip15(c) * 15 + 16384) >> 15);
 }
 
-inline void caption(char* out, u32 slot, i32 value) {
-    using opxy::draw::copy;
-    if (slot == 0) {  // seed 1..64
-        const u32 n = choice(value, 64) + 1, tens = (n * 205) >> 11;  // n / 10 for n < 1029
-        out[0] = static_cast<char>(tens ? '0' + tens : '0' + n);
-        out[1] = tens ? static_cast<char>('0' + n - tens * 10) : 0;
-        out[2] = 0;
-        return;
-    }
-    if (slot == 4) { copy(out, opxy::draw::header_capacity, field_names[choice(value, 8)]); return; }
-    if (slot == 5) {  // 200 Hz x 40^tone: 2^(5.32 tone) by octave and a linear mantissa
-        const i32 oct_q12 = (amount15(value) * 21800) >> 15;
-        const i32 f = oct_q12 & 4095;  // 2^f ~ 1 + f(0.6602 + 0.3398 f), within 0.3%
-        const i32 hz = (200 << (oct_q12 >> 12)) * (4096 + ((f * (2704 + ((1392 * f) >> 12))) >> 12)) >> 12;
-        char* p = out;
-        if (hz < 1000) {
-            if (hz >= 100) *p++ = static_cast<char>('0' + hz / 100);
-            *p++ = static_cast<char>('0' + hz / 10 % 10); *p++ = static_cast<char>('0' + hz % 10); *p++ = 'h'; *p++ = 'z';
-        } else {
-            const i32 tenths = (hz + 50) / 100;
-            *p++ = static_cast<char>('0' + tenths / 10); *p++ = '.'; *p++ = static_cast<char>('0' + tenths % 10); *p++ = 'k';
-        }
-        *p = 0;
-        return;
-    }
-    opxy::draw::header_amount(out, opxy::draw::header_capacity, value);
-}
 }  // namespace screen
 
 inline void display_reset(DisplayState& state) {
-    state.header.reset();
     state.notes.reset();
-    state.shape = 0;  // the next frame re-seeds and places every dot
+    state.started = 0;  // the next frame re-seeds and places every dot
 }
 
 inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) {
     using namespace screen;
-    char values[8][opxy::draw::header_capacity];
-    for (u32 i = 0; i < 8; ++i) caption(values[i], i, in.slots[i]);
-    const opxy::u8 pages[2][4] = {{0, 1, 2, 3}, {4, 5, 6, 7}};
-    opxy::draw::page_header(s.header, in, frame, titles, values, 0, pages);
-
     const i32 elapsed = opxy::draw::clamp(in.elapsed, 0, 102);
-    const u32 zq = 6 + ((static_cast<u32>(amount15(in.slots[5])) * 6 + 16384) >> 15);
-    const u32 shape = choice(in.slots[0], 64) * 8 + choice(in.slots[4], 8) + 1;
+    const u32 zq = 6 + ((static_cast<u32>(amount15(in.slots[0])) * 6 + 16384) >> 15);
     bool redraw_all = false;
-    if (!s.shape) {  // first frame after reset: the rest shape, every dot placed
+    if (!s.started) {  // first frame after reset: the rest shape, every dot placed
         if (!s.lfsr) s.lfsr = 0xace1u;
         s.nx = 0; s.side = 0;
         resize(s, zq);
-        for (u32 c = 0; c < 48; ++c) { s.ring_u[c] = 32767; s.ring_v[c] = 0; }
         s.serial = in.note_on_serial;
         s.awake = 0; s.fade = 0; s.phase = 0; s.flash = 0; s.wander_x = s.wander_y = 0;
+        strike(s, in, 22937);
+        s.started = 1;
         redraw_all = true;
     }
     if (zq != s.zq) resize(s, zq);
-    if (shape != s.shape) {  // a new seed or field: clear and show its seeds
-        for (u32 c = 0; c < s.nx * s.ny; ++c) { s.u[s.side][c] = 32767; s.v[s.side][c] = 0; }
-        s.shape = shape;
-        strike(s, in, 22937);
-    }
 
     s.notes.update(in);
     const bool held = in.held_notes > 0 && in.held_notes <= 128;
     if (in.note_on_serial != s.serial) {
         s.serial = in.note_on_serial;
-        for (u32 c = 0; c < 48; ++c) { s.ring_u[c] = 32767; s.ring_v[c] = 0; }  // every tone present at the strike
-        strike(s, in, 14746 + ((amount15(in.slots[1]) * 18021) >> 15));
-        s.flash = in.reduced_motion ? 0 : amount15(in.slots[1]);
+        strike(s, in, 25559);              // 0.45 + 0.55·bite, the voice's fixed 0.6
+        s.flash = in.reduced_motion ? 0 : 19661;
         s.phase = 1;
         s.awake = 1536;
     }
     if (held) { s.phase = 1; s.awake = 1536; }
     if (s.phase) {
-        // Drift: the seeds wander, up to about two dots at 100, and the feed rate jitters.
-        const i32 drift = amount15(in.slots[2]);
+        // Diffuse: the seeds wander, up to about two dots at 100, and the feed rate jitters.
+        const i32 drift = amount15(in.slots[1]);
         s.lfsr = step(s.lfsr);
         s.wander_x += ((static_cast<i32>(s.lfsr & 255) - 128) * drift >> 15) - (s.wander_x >> 5);
         s.lfsr = step(s.lfsr);
         s.wander_y += ((static_cast<i32>(s.lfsr & 255) - 128) * drift >> 16) - (s.wander_y >> 5);
-        // Breath's living chord, while held: a tone whose ring level falls under half is eaten back.
-        const opxy::i16* semis = semis_flat + (shape - 1) * voicing_stride;
-        const u32 count = note_count[shape - 1];
-        const i32 breath = amount15(in.slots[7]);
-        for (i32 k = (elapsed * 344) >> 10; k > 0; --k) breathe(s, semis, count, breath);
-        if (held && breath)
-            for (u32 n = 0; n < count; ++n) {
-                const u32 c = interval(semis[n]) * 4;
-                const i32 level = 32768 - ((breath * (32768 - ((s.ring_u[c] + s.ring_u[c + 1] + s.ring_u[c + 2] + s.ring_u[c + 3]) >> 2))) >> 15);
-                i32 x, y;
-                place_note(s, semis[n], (shape - 1) & 7, unit, x, y);
-                if (level < 16384) seed(s, x, y, 384, (level - 16384) >> 3);
+        // Feed, while held: now and then a new spot somewhere, as the voice's living filter seeds its ring
+        // (up to about one a second at full).
+        const i32 feed = amount15(in.slots[3]);
+        if (held && feed) {
+            s.lfsr = step(s.lfsr);
+            if (static_cast<i32>(s.lfsr) < ((feed >> 5) * elapsed) >> 5) {
+                s.lfsr = step(s.lfsr);
+                const i32 x = static_cast<i32>((static_cast<u32>(s.lfsr) * (dots_x * 256)) >> 16);
+                s.lfsr = step(s.lfsr);
+                seed(s, x, static_cast<i32>((static_cast<u32>(s.lfsr) * (dots_y * 256)) >> 16), 205, 22937);
             }
+        }
         // Growing: k at kGrow, in the labyrinth regime (spots split and join into mazes). Dissolving: k
         // ramps to .074 over 2.5 s (a fixed rate either holds or collapses in under half a second; the
         // ramp shrinks the colony in stages).
@@ -299,7 +218,7 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
             s.fade += elapsed;
             i32 most = 0;
             for (u32 c = 0; c < s.nx * s.ny; ++c) most = s.v[s.side][c] > most ? s.v[s.side][c] : most;
-            if (most < 1638 || s.fade > 4096) {  // dissolved: back to the chord's seed spots, then still
+            if (most < 1638 || s.fade > 4096) {  // dissolved: back to the seed spots, then still
                 for (u32 c = 0; c < s.nx * s.ny; ++c) { s.u[s.side][c] = 32767; s.v[s.side][c] = 0; }
                 strike(s, in, 22937);
                 s.phase = 0;
@@ -308,10 +227,6 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
     }
     if (s.flash) { s.flash -= (s.flash * elapsed * 9) >> 10; if (s.flash < 64) s.flash = 0; s.settled = 0; }
 
-    // Age, as the concept: 16 - 13·age levels, and past 50 the dots hold in 2 x 2 blocks.
-    const i32 age = amount15(in.slots[6]);
-    const u32 levels = 16 - static_cast<u32>((age * 13 + 16384) >> 15);
-    const bool blocks = age > 16384;
     if (s.settled && !redraw_all) return;
     // Largest change first: dots that differ go into four buckets by |change| (>= 8, 4, 2, 1),
     // scanned from a rotating start; up to 16 redraw, biggest first. Entries pack i, j and level.
@@ -320,7 +235,7 @@ inline void display(DisplayState& s, const opxy::draw::Input& in, Frame& frame) 
     u32 i = s.cursor_i, j = s.cursor_j;
     for (u32 seen = 0; seen < dot_count; ++seen) {
         const u32 k = j * dots_x + i;
-        const u32 level = target(s, blocks ? i & ~1u : i, blocks ? j & ~1u : j, s.flash, levels);
+        const u32 level = target(s, i, j, s.flash);
         const u32 was = s.drawn[k], d = level > was ? level - was : was - level;
         if (redraw_all) {
             s.drawn[k] = static_cast<opxy::u8>(level);

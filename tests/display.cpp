@@ -45,7 +45,7 @@ Run run(const double (&controls)[8], bool stabs, double seconds, double measure)
         if (n >= from && n) { total += changed; ++measured; r.peak = changed > r.peak ? changed : r.peak; }
     }
     r.average = measured ? double(total) / measured : 0;
-    // Then nothing plays: the colony grows 1.5 s more, dissolves (up to 4 s) back to the chord's seed
+    // Then nothing plays: the colony grows 1.5 s more, dissolves (up to 4 s) back to the seed
     // spots and freezes; once the dots catch up, frames must stop changing.
     in.held_notes = 0;
     for (u32 n = 0; n < 210; ++n) reaction::display(state, in, frame);
@@ -61,8 +61,8 @@ Run run(const double (&controls)[8], bool stabs, double seconds, double measure)
 }
 
 int main() {
-    const double defaults[8] = {8.5 / 64, .6, .35, .2, 2.5 / 8, .32, .3, .25};
-    const double heaviest[8] = {28.5 / 64, 1, 1, 1, 6.5 / 8, 1, 1, 1};  // octave field's wide circle, finest scale
+    const double defaults[8] = {.32, .35, .2, .3, 0, 0, 0, 0};
+    const double heaviest[8] = {1, 1, 1, 1, 0, 0, 0, 0};  // finest scale, most wander, Root's ring, most Feed
     const Run a = run(defaults, true, 8, 6), b = run(heaviest, true, 8, 6), c = run(defaults, false, 4, 3);
     std::printf("  screen: defaults avg %.1f peak %u, heaviest avg %.1f peak %u nodes a frame; at rest %u, %u changes\n",
                 a.average, a.peak, b.average, b.peak, a.rest_changes, c.rest_changes);

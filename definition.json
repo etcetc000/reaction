@@ -4,137 +4,8 @@
   "name": "Reaction",
   "parameters": [
     {
-      "id": "seed",
-      "label": "Seed",
-      "default": 0.132812,
-      "mapping": {
-        "kind": "enum",
-        "labels": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5",
-          "6",
-          "7",
-          "8",
-          "9",
-          "10",
-          "11",
-          "12",
-          "13",
-          "14",
-          "15",
-          "16",
-          "17",
-          "18",
-          "19",
-          "20",
-          "21",
-          "22",
-          "23",
-          "24",
-          "25",
-          "26",
-          "27",
-          "28",
-          "29",
-          "30",
-          "31",
-          "32",
-          "33",
-          "34",
-          "35",
-          "36",
-          "37",
-          "38",
-          "39",
-          "40",
-          "41",
-          "42",
-          "43",
-          "44",
-          "45",
-          "46",
-          "47",
-          "48",
-          "49",
-          "50",
-          "51",
-          "52",
-          "53",
-          "54",
-          "55",
-          "56",
-          "57",
-          "58",
-          "59",
-          "60",
-          "61",
-          "62",
-          "63",
-          "64"
-        ]
-      },
-      "display": "enum"
-    },
-    {
-      "id": "bite",
-      "label": "Bite",
-      "default": 0.6,
-      "mapping": {
-        "kind": "linear",
-        "minimum": 0,
-        "maximum": 1
-      },
-      "display": "percent"
-    },
-    {
-      "id": "drift",
-      "label": "Drift",
-      "default": 0.35,
-      "mapping": {
-        "kind": "linear",
-        "minimum": 0,
-        "maximum": 1
-      },
-      "display": "percent"
-    },
-    {
-      "id": "organ",
-      "label": "Organ",
-      "default": 0.2,
-      "mapping": {
-        "kind": "linear",
-        "minimum": 0,
-        "maximum": 1
-      },
-      "display": "percent"
-    },
-    {
-      "id": "field",
-      "label": "Field",
-      "control": 0,
-      "default": 0.3125,
-      "mapping": {
-        "kind": "enum",
-        "labels": [
-          "clstr",
-          "min3",
-          "maj3",
-          "4ths",
-          "5ths",
-          "6ths",
-          "oct",
-          "spars"
-        ]
-      },
-      "display": "enum"
-    },
-    {
-      "id": "tone",
-      "label": "Tone",
-      "control": 1,
+      "id": "canopy",
+      "label": "Canopy",
       "default": 0.32,
       "mapping": {
         "kind": "exponential",
@@ -144,10 +15,9 @@
       "display": "percent"
     },
     {
-      "id": "age",
-      "label": "Age",
-      "control": 2,
-      "default": 0.3,
+      "id": "diffuse",
+      "label": "Diffuse",
+      "default": 0.35,
       "mapping": {
         "kind": "linear",
         "minimum": 0,
@@ -156,10 +26,20 @@
       "display": "percent"
     },
     {
-      "id": "breath",
-      "label": "Breath",
-      "control": 3,
-      "default": 0.25,
+      "id": "root",
+      "label": "Root",
+      "default": 0.2,
+      "mapping": {
+        "kind": "linear",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "display": "percent"
+    },
+    {
+      "id": "feed",
+      "label": "Feed",
+      "default": 0.3,
       "mapping": {
         "kind": "linear",
         "minimum": 0,
@@ -170,81 +50,56 @@
   ],
   "presets": {
     "Reaction": {
-      "seed": 0.132812,
-      "bite": 0.6,
-      "drift": 0.35,
-      "organ": 0.2,
-      "field": 0.3125,
-      "tone": 0.32,
-      "age": 0.3,
-      "breath": 0.25
+      "canopy": 0.32,
+      "diffuse": 0.35,
+      "root": 0.2,
+      "feed": 0.3
     },
     "Basalt": {
-      "seed": 0.023438,
-      "bite": 0.85,
-      "drift": 0.35,
-      "organ": 0.2,
-      "field": 0.1875,
-      "tone": 0.3,
-      "age": 0.5,
-      "breath": 0.4
+      "canopy": 0.26,
+      "diffuse": 0.35,
+      "root": 0.2,
+      "feed": 0.15
     },
     "Moss Organ": {
-      "seed": 0.148438,
-      "bite": 0.3,
-      "drift": 0.15,
-      "organ": 0.85,
-      "field": 0.3125,
-      "tone": 0.32,
-      "age": 0.2,
-      "breath": 0.25
+      "canopy": 0.32,
+      "diffuse": 0.15,
+      "root": 0.85,
+      "feed": 0.3
     },
-    "Quartal Mist": {
-      "seed": 0.445312,
-      "bite": 0.35,
-      "drift": 0.6,
-      "organ": 0.2,
-      "field": 0.5625,
-      "tone": 0.32,
-      "age": 0.3,
-      "breath": 0.5
+    "Mist": {
+      "canopy": 0.32,
+      "diffuse": 0.6,
+      "root": 0.2,
+      "feed": 0.6
     },
-    "M1 Haze": {
-      "seed": 0.398438,
-      "bite": 0.6,
-      "drift": 0.35,
-      "organ": 0.55,
-      "field": 0.3125,
-      "tone": 0.55,
-      "age": 0.6,
-      "breath": 0.25
+    "Haze": {
+      "canopy": 0.55,
+      "diffuse": 0.35,
+      "root": 0.55,
+      "feed": 0.4
     },
     "Tape Ghost": {
-      "seed": 0.117188,
-      "bite": 0.5,
-      "drift": 0.9,
-      "organ": 0.2,
-      "field": 0.3125,
-      "tone": 0.32,
-      "age": 0.8,
-      "breath": 0.6
+      "canopy": 0.32,
+      "diffuse": 0.9,
+      "root": 0.2,
+      "feed": 0.7
     }
   },
   "resources": {
-    "voiceBytes": 556,
+    "voiceBytes": 372,
     "voiceAlignment": 4,
     "voiceCapacity": 8,
     "sharedBytes": 0,
     "outputPeakQ31": 536870912,
     "display": {
-      "stateBytes": 16784,
+      "stateBytes": 16572,
       "stateAlignment": 4,
       "paths": 0,
       "points": 0,
-      "nodes": 233,
-      "texts": 16,
+      "nodes": 225,
+      "texts": 0,
       "palette": 11
     }
-  },
-  "press": "page"
+  }
 }

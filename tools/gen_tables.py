@@ -19,22 +19,6 @@ emit("#pragma once")
 emit("#include <opxy/audio.hpp>")
 emit("namespace reaction {")
 
-# Interval ratios, unsigned Q28, index semitones + 12 (-12..+35).
-arr("opxy::u32", "ratio_q28", [round(2 ** (s / 12) * 2 ** 28) for s in range(-12, 36)], 6)
-
-# Voicings grown by reaction-diffusion (tools/rd_voicings.py): seed * 8 + field.
-from rd_voicings import table
-semis, counts = [], []
-for row in table():
-    for n in row:
-        counts.append(len(n))
-        semis.extend(n + [0] * (4 - len(n)))
-emit("// semis[seed][field][note], count[seed][field]: up to four tones")
-emit("const unsigned voicing_stride = 4;")
-arr("opxy::i16", "semis_flat", semis, 20)
-arr("opxy::u8", "note_count", counts, 16)
-arr("opxy::i32", "reciprocal_q15", [0] + [min(32767, round(32768 / n)) for n in range(1, 5)])
-
 # log2(1 + i/32) in Q16, 33 entries.
 arr("opxy::i32", "log2_table", [round(math.log2(1 + i / 32) * 65536) for i in range(33)], 11)
 
@@ -63,6 +47,5 @@ BLOCK = 64
 q31 = lambda x: min(2 ** 31 - 1, round(x * 2 ** 31))
 emit(f"const opxy::i32 walk_coef = {q31(1 - math.exp(-2 * math.pi * 0.7 * BLOCK / FS))};  // 0.7 Hz per block")
 emit(f"const opxy::i32 bite_decay = {q31(math.exp(-BLOCK / (0.110 * FS)))};  // tau 110 ms per block")
-emit(f"const opxy::i32 breath_decay = {q31(math.exp(-1 / (0.012 * FS)))};  // tau 12 ms per sample")
 emit("}  // namespace reaction")
 print("\n".join(OUT))

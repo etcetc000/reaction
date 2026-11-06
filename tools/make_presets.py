@@ -3,7 +3,7 @@
 
 Usage: python tools/make_presets.py <a build's content/presets/reaction/default.json>
 The build's generated init preset is the template (version 4, presetDefaults envelope);
-only the eight engine params change.
+only the declared engine params change.
 """
 import json
 import re
@@ -22,6 +22,8 @@ for name, values in definition['presets'].items():
     slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
     assert re.fullmatch(r'[a-z0-9_-]{1,24}', slug), slug
     preset = json.loads(json.dumps(template))
-    preset['engine']['params'] = [min(32767, round(values[i] * 32767)) for i in order]
+    params = preset['engine']['params']
+    params[:len(order)] = [min(32767, round(values[i] * 32767)) for i in order]
+    params[len(order):] = [0] * (len(params) - len(order))  # undeclared words read zero
     (out / f'{slug}.json').write_text(json.dumps(preset, indent=2) + '\n')
     print(slug, preset['engine']['params'])
